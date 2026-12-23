@@ -120,31 +120,50 @@
     background: color-mix(in srgb, var(--c) 4%, #fff); border-right: 1px solid var(--rule);
     font-family: "hw9-ref", "Microsoft JhengHei Light", "Microsoft JhengHei", "PingFang TC", sans-serif;
   }
-  /* 右格：手寫感（只影響顯示，字型檔不變）。橫畫微微上揚，濾鏡 pen-* 讓筆畫抖動；
-     角度、大小、位置、下筆輕重用互質的週期輪流變化，相鄰的字才不會歪得一模一樣 */
+  /* 右格：真人筆跡的自然變化（只影響顯示，字型檔不變）。幅度參考全班手寫字型量到的平均值：
+     橫畫上揚約 3 度，每個字的大小差約 7%、角度差約 2 度、位置差約 2%，但筆畫粗細幾乎一樣。
+     --k 大小、--size 習慣寫小的字；--w 是字型原本的筆畫粗細（千分之一 em），
+     細的字多補、放大的字少補，讓每個字看起來都是同一枝筆寫的（約 .033em）。
+     p0～p8 是寫字的歪斜方式：--tilt 橫畫上揚、--lean 直畫傾斜、--a 寬窄。每個字用哪一種見 SHAPES，
+     都比對過，確定不會和左格的標準字疊在一起 */
   .glyph-box i {
+    --s: calc(var(--k, 1) * var(--size, 1));
     font-style: normal; font-size: 1.12em; line-height: calc(var(--cell) - 1px);
-    -webkit-text-stroke: .005em currentColor;
-    transform: skewY(-3.5deg); filter: url(#pen-0);
+    -webkit-text-stroke: calc(max(0, 33 / var(--s) - var(--w, 24)) * .001em) currentColor;
+    scale: calc(var(--s) * var(--a, 1)) calc(var(--s) / var(--a, 1));
+    transform: skewY(calc(var(--tilt) * -1)) skewX(var(--lean));
   }
-  .glyph-box span:nth-child(4n+1) i { filter: url(#pen-1); }
-  .glyph-box span:nth-child(4n+2) i { filter: url(#pen-2); }
-  .glyph-box span:nth-child(4n+3) i { filter: url(#pen-3); }
-  .glyph-box span:nth-child(7n+1) i { rotate: -2.5deg; }
-  .glyph-box span:nth-child(7n+2) i { rotate: 1.5deg; }
-  .glyph-box span:nth-child(7n+4) i { rotate: 3deg; }
-  .glyph-box span:nth-child(7n+5) i { rotate: -1.2deg; }
-  .glyph-box span:nth-child(7n+6) i { rotate: 2.2deg; }
-  .glyph-box span:nth-child(5n+1) i { translate: -3% 2%; }
-  .glyph-box span:nth-child(5n+2) i { translate: 2% -3%; }
-  .glyph-box span:nth-child(5n+3) i { translate: 3% 3%; }
-  .glyph-box span:nth-child(5n+4) i { translate: -2% -2%; }
-  .glyph-box span:nth-child(3n+1) i { -webkit-text-stroke-width: .013em; }
-  .glyph-box span:nth-child(3n+2) i { -webkit-text-stroke-width: .009em; }
-  .glyph-box span:nth-child(11n+2) i { scale: .93 .97; }
-  .glyph-box span:nth-child(11n+5) i { scale: 1.05 .98; }
-  .glyph-box span:nth-child(11n+7) i { scale: .96 1.04; }
-  .glyph-box span:nth-child(11n+10) i { scale: .92; }
+  .glyph-box span:nth-child(13n+1) i { --k: 1.04; }
+  .glyph-box span:nth-child(13n+2) i { --k: 0.92; }
+  .glyph-box span:nth-child(13n+4) i { --k: 1.08; }
+  .glyph-box span:nth-child(13n+5) i { --k: 0.96; }
+  .glyph-box span:nth-child(13n+6) i { --k: 1.02; }
+  .glyph-box span:nth-child(13n+7) i { --k: 0.885; }
+  .glyph-box span:nth-child(13n+8) i { --k: 1.055; }
+  .glyph-box span:nth-child(13n+9) i { --k: 0.975; }
+  .glyph-box span:nth-child(13n+10) i { --k: 1.115; }
+  .glyph-box span:nth-child(13n+11) i { --k: 0.94; }
+  .glyph-box span:nth-child(13n+12) i { --k: 1.01; }
+  .glyph-box span:nth-child(13n+13) i { --k: 0.99; }
+  .glyph-box span:nth-child(11n+1) i { translate: -2.5% 1%; }
+  .glyph-box span:nth-child(11n+2) i { translate: 1.5% -2%; }
+  .glyph-box span:nth-child(11n+4) i { translate: 2.8% 1.5%; }
+  .glyph-box span:nth-child(11n+5) i { translate: -1% -1.2%; }
+  .glyph-box span:nth-child(11n+6) i { translate: 0.8% 2.4%; }
+  .glyph-box span:nth-child(11n+7) i { translate: -3% -0.6%; }
+  .glyph-box span:nth-child(11n+8) i { translate: 2% -1.6%; }
+  .glyph-box span:nth-child(11n+9) i { translate: -1.6% 1.8%; }
+  .glyph-box span:nth-child(11n+10) i { translate: 1% 0.4%; }
+  .glyph-box span:nth-child(11n+11) i { translate: 0% -2.4%; }
+  .glyph-box .p0 { --tilt: 4.5deg; --lean: -4deg; --a: 0.96; }
+  .glyph-box .p1 { --tilt: 5deg; --lean: 4deg; --a: 1.04; }
+  .glyph-box .p2 { --tilt: 3.5deg; --lean: -5.5deg; --a: 1.05; }
+  .glyph-box .p3 { --tilt: 5.5deg; --lean: -2.5deg; --a: 0.95; }
+  .glyph-box .p4 { --tilt: 3deg; --lean: 5.5deg; --a: 0.95; }
+  .glyph-box .p5 { --tilt: 6.5deg; --lean: -5deg; --a: 0.94; }
+  .glyph-box .p6 { --tilt: 6.5deg; --lean: 5deg; --a: 1.06; }
+  .glyph-box .p7 { --tilt: 8deg; --lean: -9deg; --a: 0.88; }
+  .glyph-box .p8 { --tilt: 8deg; --lean: 9deg; --a: 1.12; }
   .glyph-box .miss { background-color: #f6dcd8; color: var(--bad); }
   .ref { color: var(--ref); }
   .hand { color: var(--hand); }
@@ -161,17 +180,6 @@
   <div class="summary" id="summary"></div>
 </div>
 
-<!-- 手寫筆觸濾鏡：用低頻雜訊把筆畫推歪一點點，像手寫時的抖動。
-     四種 seed 輪流用；sRGB 讓藍色、黑色維持原本的顏色 -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="pens"></defs></svg>
-<script>
-  document.getElementById("pens").innerHTML = [3, 11, 27, 42].map((seed, i) => `
-    <filter id="pen-${i}" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="1" seed="${seed}" result="noise"/>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>`).join("");
-</script>
-
 <script>
 {
   const BASELINES = [
@@ -182,6 +190,13 @@
   ];
   const MANUSCRIPT = "assets/1151_manuscript.txt";   // 稿紙上的字（手寫）：檢查字數時扣掉；展示區用藍色，其他（電腦生成）用黑色
   const TOL = 10;           // 電腦生成字數差 10 字以內、缺字 10 字以內都算完成
+  // 手寫字在字型裡的筆畫粗細：第 n 個字元對應手寫字清單（去掉重複）的第 n 個字，36 進位，單位是千分之一 em。
+  // 電腦生成字本來就一致，統一用 CSS 的預設值 24
+  const HAND_WIDTH = "plsrrsorruwntgpstrstsrsrrflovpossvqtwwsyvtquturvrsqwsqspqtypxmtjqqnsorrsnpoqrsossqosrnnmnpptonqssptpupqooqsqqsspunrnrpqqpoppqqppnsnpprqmqqosnroctiopmmmmrstutrrmpssrntutsrsfilnhnssstljljulmklkmmkyssouwrsusssttglqtxruxwtzwurwvvswturwuruqrssssosprstoqptstprsrossnpmopolljmnnjkmmlmlmkkkinkikhjmhiikkjjjhjliiiiikjiklmjhinikiillikjinjjjhlggjiijkhmlkhllmjllljkmlgjmkknnmikmhjijkkikkkkilgllijmighijimiilkniiilhljijkjkkkijkjkijkjiijilhmhkkkihjjkkjkgihhkkkjkkijhikiigiihimjiijlhjkhkjijikkkhjjkjjijjiijhjikjkikilhignmkhiikjijkkjkjhiikiijiikjkiijkijkjgkkhllkjhkkhiikjhlhhiklhljkhihjjihjkhnikkiihjkhikjmmkjjjkjiijkjilkijlkjjlljjgkllikjgjjijigjjghijilhijkiijkikikihkkkjljihjjhjklijjmhjlkllkjlkmhhjhhkiidjhigkhihkhkfkkijojijhilihijkjikkiilmjjkkikmkkjmjikkljhhglihkijliijjmlihhmjkjikhhjglhikninijjjjkliijhklkljiljnnhkjhjhnjgikihkijhijjihjiinjijikiihkiihghhmikjihjjheggceehgfegecegdgfdgdhfffgedfegfefgegeiffgffhegeeeeeddhgfefdfeddeeffffedeedeeeeedgfefgfggedihdeefdedgdddgfdfefhdefgcedfeeeeeefggffdgdfefffgfeeeedeifeefedeffededgdffefegdffgefffefefeefdgeeefdedefdfghieeegefehgfffdeehfedeefcefdeefegegeegdddhgfefeeddeefgeeedefedfgeeeeehfgedheedgddfdfedhgfeeedfdgefffdfedfedededgdeeddgeegdefhgegfeeeffeeeggdedfedggdgfdehegehefgdgfeedcefgedgdegedhffffdffdffhdefgdffeeffedefefhffggehddeighihghhehhidijfijihfehijheffhghghieihhffffghggffgfddhggfgfgfhhhghggfgffgfgfgffhghfhghgfgedeeefhghhgggggfghhhgggighhgggfffhcgbgfefhhhgghhiihhhghgffggjihgddfehgedfegheedighhhiffefefhgggfgedegggffgejggiijjhghgjhgiiheghggihfziedjfdfhgfhgdgggggfjhhiggfhfhhghjghiiighihghighgfggfgghhhifihhghgghfghhihhigggfgfihghgffhggfhgfhhhfgjhhhhgfggfehhfhiff";
+  // 大家習慣寫得比較小的字（全班平均約是一般大小的 87%）
+  const SMALL = new Set("了心士台田口曲下古寸曰百才西弓幻丐甘貞刀酉由甸凸右山吉凹言北鰾酋沽盲甫刃凶石夕舌占几日");
+  // 每個字的歪斜方式：平常是「字碼除以 5 的餘數」（p0～p4）；會太像標準字的，改列在這裡指定（第 n 串用 p{n}）
+  const SHAPES = ["!',16;crv¬ÂàɡΒτДЭсẮỹ†⁑ⅴ↑→⇧≤⒣⒨┠╃╈▄➇⤵⺔⺣⻕⼥⽒⽗⽜⽵⾉⾘、ヘㄅㄲㅩㆯ㇗㇡㈘㈝㉞㉼㊩㊳㌒㌦㌰㌿㍉㍘㍱㏆㏚㑺㒓㗝㗱㟖㲋㶊㺱㻊㻞㻼䅼䇛䇹䪴丐丮丳乇乛亜亦仱伲佮佳佸侖侯侴俵俺倝偀偣偭傐傳傽僑僠儦儫兝劻勼匁匆匋匐匤匳匽卂卯却变呁呩咯咹唓唱唻喚喤嗑嗾嘒嘿噎噓噻嚷囁囆圠坃坦坵垎垓垝執埼堋堳塌塑塥塯墒墡墦壉壧壻夊奋奐妹姗姦娓婨媁媋媚嫑嫛嬃孄孝孬孱孶審寸尪岉岢岶峷崐崕崚崟嵾嶵幟幽庹廈廜弓弘弻彊彞徤復忛怠恄恉恓恢悅悔您悷愇愪愯愾慈慵憓憘憱懏懞懨懷扑找抈抦抿捐捤掹握搻摨撟撮擴攍攦旽昌晈晦暝暢曷曼朳杌杠杴枒枰栅梖梛梪棒棡楞榕樗橎橘橬檣檷櫕欑歡歫歿氐氕氚氟氤氮汯汾沺泝涌淈淍淗湭溋源溮溽滂滑滴漡潝澨濁烙煥煪熗熺熿爏爞爭牚牮牳犇犴猄猬獅獷玕玸珛珹琦瑉瑡璔瓁瓕瓚瓮甪甯甹甾畈疉病痊痏痔痞痣瘋瘕瘟瘳癇癖癯皈皵睕瞑瞥瞴瞾矃矦矺砝磥礦祝福禔禲私秮稠穫穰窄笁笚筑筠筥筯箃算管篢簊簣簼籚粯精糃糈糍糵綟縜繓繘繧繶统缹罍罒罦罺羱羻翏翞翣聹舝芚芟芤芽苛苾茗茺茿荄荓莣菚菮萖萹萾葍葡葦葫葺蒎蒢蓏蓞蓼蔩蔮蕥薵藄藘蘅蘞蘨蘭蘲蘼虮蚇蚌蚥蚾蛗蛜蛫蜧蝭螆螚螟螤蟠蠒蠦蠰衎術衝複褾覬觙觷詠詯誦謞譋讇谻豊豭豲貆貐貟販賂賑質跆跤跩踛踠踪躉躶軼輁輆輋輐輟輤輮輳轇轖辜迄透連逷遁選邛郜鄄鄘鄝酼金釖鈗鈜鈫鉄鉎鉓銅銏銔銞銲鋕鋳錇錴鍺鎎鎘鎝鎢鏀鏔鐋鐕鐤鐮鐽鑯鑹隽霈霒鞅鞔鞙韁韕韮頠額顒顗飣飭飼饑馗馜馵駘駻騞驆驕骹髰髺鬄魼鮆鰫鰿鱎鱧鳩鴇鶢鷷麡鼊路﹚﹟﹨（８ＧＬｼﾁﾆﾔﾳ🄠🄯𠲖𠵼𡛺𡟯𡼕𢈈𢌥𢓉𢖯𢖾𢛴𢰦𢲷𣑐𣖕𣿯𤀺𤎖𤐶𤘪𤛔𤥣𤨡𤩝𤪔𤪲𤳉𤷫𥅾𥡲𥭴𦅚𦒘𦮂𦻔𧁋𧉧𧬘𧰒𨀉𨂐𨂽𨆼𨍥𨦪𨪚𨭎𨯚𨯩𩃤𩅰𩗩𪃭𪆫吆", "0FNSUX]hnx¥ÍÚÛéýĒŬǑǕǙ̀ΝΧκοЙвзъỈỤỦⅫ↓↖⇄∮⏈⒉┡┤┥┦┩┪┫╡╰▎♁⬇⺀⺄⺸⻑⻠⻲⻳⼖⼠⼤⼦⽎⽓⽝⽡⽰⾀⾄⾊⾣⾧⾱⾷〔〛〴アㄆㄟㄣㄤㄮㄱㄳㄷㄸㄽㅀㅉㅋㅌㅏㅭㅾ㆑㆗㆜ㆹ㇂㇃㇈㇌㇍㉅㊕㎐㎮㎸㏠㖡㠠㫰㮡㳑㴓䀄䁥䃘䒠䒰䓝䓬䕪䡱䨏䨤丑世中丶丹乖乜乾予于互亘亯亶亻仝仧企伋伳佟俎倢僖億兀全兼决冸凑凔凙凛几办匟匼匾千占卡卽厄厎厘厧叢吏吓呑呸呾咂咜咠咥咰咺哉啀啞喪嘧噫噷噼嚤地坉坌坧坪坫坯垊垔垞垻埋埣埭堆堊堙堤堥堪堹塇塈塗填墂境墇墥墵壃壅壈壏壜壢壨大夬夭央奠奩姓娶婁孔宐官宙宭害宸寁寋寠專尺屧岷崴嵖嵲嶇左巫已巷帚幂幕幩平庫廉弝彐彙徥志忥忪忿思怡急怱总恔恙恣恧恭恵恷恼悆悐悤惇愈愍慬慶慹憑憧憶懐懼戛戟戠拏挐挲捳摏擯擹旁早昃昡春昰晉晝智暓暨暱書杈杗束条杰杺松枢柬栮桂桑桼梁梜棃棄棎棓棠椄椉椙椲榖槡槪樻檁櫐欒次歄歝殭毅毉毨毸毽氁氆民氖氥氲氽汜汥汳沘沢沬沴治泎泏泔泙泠波泯洁洋洨洼浛浤浥浨浪浯浲浹涋涑涒涪涺淄淉淝淥淬淰淶淾渀渂渒渘渙渢渨渵渼湀湆湊湋湣湨湩湮湱湷湸準溞溠溳溴溹溾滃滖滚滜滭滵漂漗漘漫漯漱漶漻潀潊潓潞潭潰潷潻潼澋澔澟澣澤澮澱濂濇濕濖濠瀇瀋瀖瀗瀙瀜瀵瀿灃灄灧灰灵烄焟焣煃熝燱燶燼爐爟爣爸爽牽犑犮犿狄狉狡独狽猓猝猞猱獨獸率玟玩玴玹珇珡珪珺現琗琶琿瑄瑓瑘瑝瑢瑧瑨瑿璋璝璭璮璸璽瓆瓌瓐瓖瓨甈甒甙甡畢畧畫畬畺痤瘛瘠盀盄盅盉盍盎盓盔盙盝盡監盭眐眩矬矻砉砼硨碁碨碩碸磐磒磤磹磾礓礰示票禀禁禩禮秐秩秴秸稟稪稫稹稾穄穉積穓穜穬窢窻竁立竩笪笸筌筵篷簋簽粗粟糓糧系緿纚缸罈罘罜罝罡罿羍美羔翳耚耠耪耯耽聇聑聚胬臦臿芊芐芩芪芯芸苗苜苠苡苴苵苹茝茡茦茫茱茶荃草荍荎荢莁莙莨莩菆菋菤菩菪菳菾萂萇萑萛萜萺葓著葵蒀蒏蒘蓲蓳蓶蓸蕇蕈藎藞藫藲蘆蘩虌虹蛝蛪蜜蜨蝞蟑蟫蟴蟺蟾蠥血衣衭衷袁袞袤袲裛裹褒襃襄襎襢襧襬覃詒誄譂譩讠设豆豋豎豤貴貽資跇跚跛跮跲跴踂踫踾蹱躎躧車軋軩輇輑輕轂轒轠迅這速逭遇遛遠邇郎酐醠重鉏鉔銎銮鋩錖錩錳鍉鍓鍡鍾鎱鏟鏢鐳鐹鑃鑇鑵鑿镇雪雯雴雵雹雿青靶鞀鞋鞏鞟鞣鞮鞷鞸韋韐韖頂頇預頑頡頰頵頸顎顬風飞飡餟餩餭餯饅饌馫駔騕騤驚髦髱鬡鳴鴌麃黿鼆鼙鼚鼨齞齮龟更洛磊量裏﹤﹩＼ｋｕｘｮﾇﾋﾚﾣﾤﾨﾭﾮﾯﾸﾻﾼﾽﾾￇ🄇𠄌𠈔𠌊𠍅𠓾𠖎𠗐𠘚𠱸𡀔𡃀𡌶𡍶𡐿𡒊𡥘𡵓𢚖𢜒𢠃𢡱𢤹𢥫𣇸𣌟𣎴𣓥𣜿𣳽𣶶𣶻𣸭𣸮𣺹𣾁𣾴𣿫𣿰𤀹𤂋𤄿𤅗𤅜𤍤𤜯𤢂𤥁𤦌𤦩𤩧𤩱𤪼𤫟𤫩𤸻𤿂𥂝𥐰𦤹𦭐𦮳𦱀𦳃𧘲𧳅𨌆𨗴𨥖𨨶𨫌𨫠𨮏𨯙𩆜𩜲𩟔𪋿𪙛", "#DOPZ`eoy|¦µÉËÓôùúĀđēŃŎƯǍǒǸΓΨωЁБЕЛРХглоухẦẨẪẫẹẾếỂỎỐốổỜừ₩€ÅⅩⅶⅹ↔⇋√∥∪≦〈⏆⏎⑸⒇⒠⒪⒯⒴⓴│┬╪◐◑♫♬⧺⺉⺛⺥⺬⺯⻆⻋⻖⻞⻟⻡⻮⼁⼎⼓⼝⼻⽅⽏⽔⽧⽷⽾⾁⾚⾮⾰⿂⿑〃〈〟〰〿こゼㄇㄌㄝㄪㄶㅁㅐㅒㅔㅕㅗㅣㅮㅵㆃㇼ㈁㈆㈋㈐㈕㈚㈤㈩㈮㈳㈸㈽㉂㋄㌅㌉㌢㌼㍳㎁㎂㎆㎇㎓㎕㏜㏿㕑㗳㘾㙈㙺㠏㠙㤧㦤㫚㯗㯲㴒㶴㷍㷳㹀㻌㽘㿜䁗䈣䉀䊌䊹䋴䔛䔮䘆䘏䘕䚡䤪䤰䤵䥑䥪䰲䱽䴉丌丨丷乍乎争亣享京仆介仚仟仮仸仺份伂伕佈作佫侈侉侢俀俅俏俞俲俷俼倆倎倚倩倳倷偂偅偌偑偖偛傍傦傰債傺僄僉僧僬僰僻儅儊儔儧儭儷儼典冀冇刂刎刘刧刱制剏剙剼劆功劤劮勂勌勑勪勯勴勹勾匈匍匒卉华卒卜卝卧卶卻厀厉厊厏厒厞厨厲叅叮吇同吞吟吪吹吾呦呵咶咻哨哭哷哿唸啐啥啪啷啹啾喍喒喡喫喺嗄嗉嗧嗬嘀嘞嘭噤噳噸嚀嚙嚞嚪嚭囈囍囪囿團圝圢圬圻坅坊坍坏坲坶坷坼垏垳垶埄埇埠埥埽堒堜堮場堵堺塄塉塒塓塘塛塢塬墀墎墖墙墻墿壋壙壚壩备外夠夯夸套奵姀姅姊姜姻娕娚娟娸婂婖婾媈媒媦嫘嫶嫺嫻嬅嬏嬭嬲孕孮學孼寗寨寫射尉尓尬尹尻局屏屔屙屭屼岆岈岋岟岣岤岩岮岸峇峊峙峛峮峹峼崍崗崠崰崵崸崿嵋嵢嵧嵻嶀嶔嶭嶱嶲巁巋帖帠帷幃幋幍幦幫幰幹幺广庱廣弁弄弆引弚弟彔彖彳彴役彾徆律徐得徠御忉怀怎怲恟悖惰惵愉愓愶慝慣慨慱慲慾憋憮憲懂懖懠懭房打扻承抅抨押拁拆拐拚拸拽拿挌挪挴捈捒捗捵捺捿掄掫掬描揙揨揭揷搆搚搟搸搽摑摥撒撗撦撫撿擄擉擎擘擧擻攔攙攭攷改敁敔敟數敻斂斥斪斯方旒旯昉昑昢昧晏晙晣晲晷晼暽曖曠朁末机杄杉杓杘枅枎枏枔枷柋柏柚柞柟柳栛栠栯栴格桇桍桥桺桿梈梓梘梬棅棔棨棲棶棻棼椋楌楖楛楠楯榃榍榟榡槓槦槶樀樨樲樺樼樿橁橋橏橕橚橨檟檲檸櫚櫥欄欱欻歔歭殷毋毛毢氳氵汃汆汎汧沊沏沔泐泞洇浺涉涓涥淦淭清渧湇湑湻漍潁潣濟濥濿灷炊炚炸烌烠烯烳焫焺煓煬熊燁燝燤燫爛爹爾牗牟牦牰犄犓犢狔狢獑獥玁玦玲珒珘珯珸珻琀琊琒瑐瑚璁璛璯璾瓗瓡瓵甄甴町画畀畊畔留畣疍疕疚疝疤疳疻疼痂痑痛痯痳痹痻痼痾瘃瘍瘖瘡瘩瘰瘵瘺療癍癎癑癚癟癠癢癪癱皊眇眥眴眾睜睯瞎瞝矏矔矘矙砰砳硇碃碍碕碗磛磧磿礜礬礻祁祚禖秆种秠稘稦稰穃穊穔穭穿窟窬窮窶竇竹竽竾笒笠符笫笭笰笹筎策筘筡筧箅箣箬箭箵篚篝篟篩篳篽簂簌簛簥簪簹簾籑籴籿粉粎粘粵糅糨糰糷糹糼紅紆級紟紤紳終絇絑絔絛絪絯絹綃綈綍綑綗綜綡綰綺緄緉緓緘緝緧緬緱緻縔縞縭縲縷繆繕繚繟繻繽續纑纖纘纛纟缶罔罻罼羚翂翑翕翛翥翹翾考耒耗耡耦聿胕胤胸脊脪腈臀臔臨舁舉舘舟舽艑艪艼芋芛芦芿苒苶苺苻茅茖荅荋荷荸莇莑莓莾菁菕菰菴萘萫萬萯萻葊葢葶蒮蓴蔌蔪蔴蕃蕝蕢蕦蕧蕬蕱薊薝藆藕藨蘑蘛蘥虈虋虍虜虫虰蚄蚎蚓蚠蚢蚧蚰蚱蚶蚿蛃蛅蛞蛣蛨蛷蜎蜕蜤蜩蜳蝌蝏蝑蝟蝠蝨蝪螂螒螖螗螥螫螰螵螺螽蟈蟉蟘蟝蟢蟦蟬蠀蠊蠏蠔蠙蠠蠣蠨蠭蠲衕衚表袇袾補裫褓褥襔襞覉覊見覤觖觠觥觴謴譍譽讎谽豑豖豹貁貒貗財賄賝賱賻贅赮趴趹趼跈跍跖跗跰踄踉踎踓踖踘蹏蹜蹢蹭躋躕躤躩躲軌軏軠軥軹輅輖輗輯輰輵輿轉轎轓轢辥邘邢邧邶邻邽郄郇郊郙郣部郬郲郼鄁鄋鄕鄚鄟鄣鄤鄮鄸鄽酇酌醑釘釢釦釧釪釬釱釴釵釹鈀鈅鈈鈉鈏鈒鈓鈔鈙鈣鈨鈰鈱鈲鈵鈶鈷鈼鈿鉀鉁鉆鉉鉊鉋鉐鉘鉚鉝鉣鉤鉧鉬鉮鉺鉻鉼鉿銁銂銆銇銌銑銖銙銛銥銨銩銪銹銾鋁鋃鋐鋗鋙鋡鋦鋲鋸鋿錄錆錎錓錝錧錬錵錶鍀鍊鍏鍒鍔鍗鍜鍞鍣鍨鍭鎁鎄鎆鎉鎐鎔鎕鎞鎤鎬鎰鎸鏇鏎鏑鏛鏞鏪鏮鏱鏸鏽鏾鐂鐇鐈鐍鐔鐗鐛鐠鐥鐦鐫鐰鐲鐷鐸鐺鐼鐾鐿鑌鑐鑑鑕鑘鑛鑢鑪鑬鑱閉間闀闞闣阜阝阳隒雗雰雸雺霧霯霿靕革靬靳鞂鞥鞪頍頒頕頜顉顊顓顙顜顣顦顨食飴飹餂餈餥餮餳餹饎饗饜饡駁駅駋駚駬駱騂騇騌騛騥驈驒驗驫髀髏髣髼鬈鬊鬋鬐鬕鬘鬚鬞鬟鬤鬳魑魖魛魴鮃鮈鮍鮒鮗鮦鮫鮯鮰鮵鮿鯄鯓鯱鰅鰊鰣鰨鰭鰲鰼鱋鱐鱕鱝鱳鳺鴉鴘鴝鴢鴶鵀鵅鵊鵙鵷鵼鶆鶋鶐鶟鶤鶳鶽鷂鷌鷑鷛鷯鸗鸟麄麍麞麨黁黕黚黟黮鼇齃齐齺齿龧龬鿈駱來賂勒勉ﬀ︑︳！＆／？ＤＩＮｚ｠ｨｬｭｶｹｽｾﾀﾃﾅﾈﾍﾒﾗﾛﾜﾦￃￄￜ🄘🄝🄢🄧🆐🉄𠁨𠂆𠇁𠈹𠍇𠓗𠖳𠬍𠯋𠳓𠴕𠴨𠵇𠶜𠸊𠸎𠸏𠹸𠺌𠻗𠿪𡃤𡅈𡊨𡌃𡌄𡏾𡘓𡛀𡜼𡞫𡠨𢉼𢑥𢔛𢟍𢣁𢥧𢱕𢶕𣁄𣈯𣋠𣔙𣖜𣘼𣙟𣭚𣸯𣸹𤉶𤌴𤏲𤑛𤘘𤥂𤦈𤦸𤩷𤴆𤺥𤾂𥀬𥈠𥑮𥜆𥥆𥯤𥳀𥺂𦄂𦅜𦑊𦛨𦤎𦮖𦱾𦴦𦷜𦹷𧅥𧝁𧡘𧢲𧶽𨀣𨀤𨈘𨌯𨌺𨚪𨚼𨛦𨜓𨦉𨧡𨧣𨧨𨧹𨧺𨧼𨨩𨩇𨩊𨩋𨪁𨪃𨪛𨫋𨫢𨫪𨬡𨬬𨬭𨬯𨭆𨭐𨮙𨯅𨯔𨯵𨰉𨰝𨰦𨰫𩓥𩙿𩥪𩧃𩧉𩲭𩴾𩸆𪃾𪈠𪈳𪎩", "%>¶÷ƠưΚΟМЫпшḾ—Ⅳ←⇌⇨∃∠≠≫␣─═╮╱╳▐◦☎☜⺃⺗⺜⺞⺫⺲⺹⻃⻇⻗⻦⻧⻫⼀⼣⼬⼶⽐⽨⽩⽶⾋⾝⾽⾾⿈〜〧ラーㅘㅜㅡㅢㅫㅺ㆓㆙ㆨㆻ㇀㇆㇐㇕㋌㎌㎛㎵㏓㏗㑀㓁㕲㕷㘥㵑㷛䉪䒏䧥䬬䬷䳡与乔休佒体侏俔俙俤俱俸倮偈偮傃傎僓僼儐儸兑兴冊冖农冪冰况凵匎卣卬卷去呻咅咏咔哆哞哮哼唋唥售唯唴啈啍啵喬喰嗅嗔嗛嗱嘆嘣嘲嘳噌噴噹嚌嚵嚹囱坤垖堸夕夥奓委孟宇宰寒寱屐岐岕岬岹峒峖峥峰崘崛崢嵉嵎嵑嶙嶮巂帛帡帥幈幎幗幝幡幧并异弮徻忭怋悇悌悍悿愌慊慎慒憐憣憬憹懌懾戓戧戬才抔捄捧掭揀揁摞擼敹旿昇昏易晬晽暋暕暠暤暩暯曲曵曾朄月本杲柛桌梀棋棘棟椑楒楫楴榫槑槔槙樏橆橾檾櫑櫓欴欶歺殠氓氛氝氺汫沐泛泲洗浶涀涅涊淋淨渴湦湯溓溢溻滊漁漟潕潠潴澡濢濬瀷灐炪烈煉營燴爡爫爵犦犭狆猂猖猥獈獪珼甞甬甲畆畕畭當癶皀皏皜皤皭眒眹瞓瞙瞬瞶瞼矨砯砷碘磉磏礨祇祌祑祙神祩禈禗禛禺秝秫稈稺穸窖窠窯竂笋籄籰籵粬繇罧署羛羴翫肙舊舑艹芻茤茸葽蓒藚蘪螢蟹蠤补衴衹袡袼裉裗裬襍襐襮覕視覘覟覩覮覾角觺詨詼誁誤諌謍識譝譧譱讀讅賀賨贔辣酜針铁镻闅闐陴隓隗雀雧霤鞌韠韻頧顆飥餓餫饓饙饞馣馽駷騍驡骨鬠鬥鬪鬯鮢鯗鱟鳵鴄鴷鵨鶛鶴鷿麤黾鼠鼾齬齻龢龫賈弄凉呂年︷︹︺︾﹇﹈﹢﹫６＝＠ＥＯￏￓ￣𠂔𠄎𠋀𠐔𠐟𠥹𠰺𠺪𠽤𡆀𡧛𡨴𡩅𡸷𢫕𢲡𣇈𣈏𣈱𣉞𣘚𣵀𣶸𣽿𤇍𤏁𤠒𤰉𥌑𥫗𦉪𦍌𦧲𦴤𧘇𧘹𨐒𨠫𨥉𨺲𩐠𩑈𩤯𩺰勇", "5:\\l{´ÆáíîðûěǏΥГТЯяẼứ↙∧⏊⏋┆╽♭♸⺈⺌⺍⺢⻊⻏⻓⼅⼋⼟⼩⽙⽴〉〞〣〲ゥパㅅㅎㅨ㆟ㆩ㇚ㇹ㎽上丬亅伃凃卩吉堅堔崡崹忐恿慇拳榲毄氷汁汗沪沭泿洡浞涆淟淴添渾点爿璶組蚆郋郞鉍长︱﹙﹞＇Ｆｒ｝｢ｧｱﾏﾘﾶ￤𢜛𣲙𤦏𧊶𭕄", "&BE_bâåóū˫δ―‡≢≶╴▋☆♮♯⺝⺺⺾⺿⻀⻘⻝⼗⼧⽊⽺⾞々ㄘㄜㅄㅶ㆒ㆴ㇖㇛㎚东丰串今会僨兪兮午取合唘囊垜夆夲学宀守寮尒岒崎嵰嶂彆暲木未森榦毌氠洚洬涂淠灬祼窴竒笮羊肀荼蔈褰賌车邮鈡韦頌飦餌餎鬢鵪齒艹艹︒﹀﹘＋－３｡ﾴ￢𠆤𡘊𡺨𤣩𦘒", "sˋжủⅰ♥✚✽⺭⻐⻙⼂⽃⾟⾩⿏゙ㅑㅥ䥥事余儽冑冷十卑咋咱員嚓墓夅孓宁宋宕寕崥嶧惧斗會歙歯氡氯氱汻泋珅申皁眷督睿矗穹苓貵軬辛辠銿鋧钅顋饣鶱串卑﹁﹂０Ｘｴｺﾓﾖﾹￆ￬𠏉𡿨𥅽𨸏", "-.ª°ˉˊΞ›Ⅰ⓫⓬⓭⓮⓯⓰⓲⓿╶╼▌◆●☀★☗♠♣❶❷❸❺❻❼❽❾➊➋➌➎➏➐➑➒⺘⻂゚゜㆐扌衤飠麠＊Ｚ￩🄌🅐🅑🅒🅓🅔🅕🅖🅗🅘🅙🅚🅛🅜🅞🅠🅢🅣🅤🅥🅦🅧🅨🅩", "+Ιε∣⓱⓳╵╷✿❹❿➍➓⺅⺩〡・㇑丯）ｷﾐ￫🅝🅡"];
   const CHUNK = 120;        // 展示區每段字數（要能被每種欄數整除，CSS 的 120 也要一起改）
 
   const $ = (id) => document.getElementById(id);
@@ -327,11 +342,14 @@
       (b.shown.extra ? `　·　字型另外多了 ${fmt(b.shown.extra)} 個字表以外的字` : "") +
       (b.problem ? `　·　${b.problem}，先用系統字型顯示` : "");
 
+    const shape = new Map(SHAPES.flatMap((s, n) => [...s].map((c) => [c, n])));
+    const width = new Map([...(b.hand || [])].map((c, i) => [c, parseInt(HAND_WIDTH[i], 36) || 24]));
     let html = "";
     chars.forEach((c, i) => {
       if (i % CHUNK === 0) html += "<p>";                           // 下一個 <p> 會自動結束上一段
       const kind = missing.has(c) ? `miss" title="字型裡沒有這個字` : b.hand?.has(c) ? "hand" : "gen";
-      html += `<span class="${kind}" data-c="${esc(c)}"><i>${esc(c)}</i></span>`;
+      const style = (width.has(c) ? `--w:${width.get(c)};` : "") + (SMALL.has(c) ? "--size:.87" : "");
+      html += `<span class="${kind}" data-c="${esc(c)}"><i class="p${shape.get(c) ?? c.codePointAt(0) % 5}"${style && ` style="${style}"`}>${esc(c)}</i></span>`;
     });
     box.innerHTML = html;
   }

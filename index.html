@@ -120,18 +120,19 @@
     background: color-mix(in srgb, var(--c) 4%, #fff); border-right: 1px solid var(--rule);
     font-family: "hw9-ref", "Microsoft JhengHei Light", "Microsoft JhengHei", "PingFang TC", sans-serif;
   }
-  /* 右格：真人筆跡的自然變化（只影響顯示，字型檔不變）。幅度參考全班手寫字型量到的平均值：
-     橫畫上揚約 3 度，每個字的大小差約 7%、角度差約 2 度、位置差約 2%，但筆畫粗細幾乎一樣。
-     --k 大小、--size 習慣寫小的字；--w 是字型原本的筆畫粗細（千分之一 em），
-     細的字多補、放大的字少補，讓每個字看起來都是同一枝筆寫的（約 .033em）。
-     p0～p8 是寫字的歪斜方式：--tilt 橫畫上揚、--lean 直畫傾斜、--a 寬窄。每個字用哪一種見 SHAPES，
-     都比對過，確定不會和左格的標準字疊在一起 */
+  /* 右格：像真人一筆一筆寫的（只影響顯示，字型檔不變）。整個字不扭，由下面的「一筆一筆重寫」讓每一筆各自轉。
+     這裡只管字的大小和位置：--k 大小、--size 習慣寫小的字。筆的粗細不跟著字的大小變。
+     還沒重寫好（或實心的符號）先顯示字型原本的字，--w 是它原本的筆畫粗細（千分之一 em），細的補粗 */
   .glyph-box i {
     --s: calc(var(--k, 1) * var(--size, 1));
-    font-style: normal; font-size: 1.12em; line-height: calc(var(--cell) - 1px);
-    -webkit-text-stroke: calc(max(0, 33 / var(--s) - var(--w, 24)) * .001em) currentColor;
-    scale: calc(var(--s) * var(--a, 1)) calc(var(--s) / var(--a, 1));
-    transform: skewY(calc(var(--tilt) * -1)) skewX(var(--lean));
+    font-style: normal; font-size: 1.06em; line-height: calc(var(--cell) - 1px);
+    -webkit-text-stroke: calc(max(0, 34 / var(--s) - var(--w, 24)) * .001em) currentColor;
+    scale: var(--s);
+  }
+  .glyph-box svg {
+    display: block; width: calc(128em / 104); height: calc(128em / 104); overflow: visible;
+    margin: calc((var(--cell) - 1px - 128em / 104) / 2) calc((var(--cell) - 128em / 104) / 2);
+    fill: none; stroke: currentColor; stroke-width: calc(3.5px / var(--s)); stroke-linecap: round; stroke-linejoin: round;
   }
   .glyph-box span:nth-child(13n+1) i { --k: 1.04; }
   .glyph-box span:nth-child(13n+2) i { --k: 0.92; }
@@ -155,15 +156,6 @@
   .glyph-box span:nth-child(11n+9) i { translate: -1.6% 1.8%; }
   .glyph-box span:nth-child(11n+10) i { translate: 1% 0.4%; }
   .glyph-box span:nth-child(11n+11) i { translate: 0% -2.4%; }
-  .glyph-box .p0 { --tilt: 4.5deg; --lean: -4deg; --a: 0.96; }
-  .glyph-box .p1 { --tilt: 5deg; --lean: 4deg; --a: 1.04; }
-  .glyph-box .p2 { --tilt: 3.5deg; --lean: -5.5deg; --a: 1.05; }
-  .glyph-box .p3 { --tilt: 5.5deg; --lean: -2.5deg; --a: 0.95; }
-  .glyph-box .p4 { --tilt: 3deg; --lean: 5.5deg; --a: 0.95; }
-  .glyph-box .p5 { --tilt: 6.5deg; --lean: -5deg; --a: 0.94; }
-  .glyph-box .p6 { --tilt: 6.5deg; --lean: 5deg; --a: 1.06; }
-  .glyph-box .p7 { --tilt: 8deg; --lean: -9deg; --a: 0.88; }
-  .glyph-box .p8 { --tilt: 8deg; --lean: 9deg; --a: 1.12; }
   .glyph-box .miss { background-color: #f6dcd8; color: var(--bad); }
   .ref { color: var(--ref); }
   .hand { color: var(--hand); }
@@ -195,8 +187,6 @@
   const HAND_WIDTH = "plsrrsorruwntgpstrstsrsrrflovpossvqtwwsyvtquturvrsqwsqspqtypxmtjqqnsorrsnpoqrsossqosrnnmnpptonqssptpupqooqsqqsspunrnrpqqpoppqqppnsnpprqmqqosnroctiopmmmmrstutrrmpssrntutsrsfilnhnssstljljulmklkmmkyssouwrsusssttglqtxruxwtzwurwvvswturwuruqrssssosprstoqptstprsrossnpmopolljmnnjkmmlmlmkkkinkikhjmhiikkjjjhjliiiiikjiklmjhinikiillikjinjjjhlggjiijkhmlkhllmjllljkmlgjmkknnmikmhjijkkikkkkilgllijmighijimiilkniiilhljijkjkkkijkjkijkjiijilhmhkkkihjjkkjkgihhkkkjkkijhikiigiihimjiijlhjkhkjijikkkhjjkjjijjiijhjikjkikilhignmkhiikjijkkjkjhiikiijiikjkiijkijkjgkkhllkjhkkhiikjhlhhiklhljkhihjjihjkhnikkiihjkhikjmmkjjjkjiijkjilkijlkjjlljjgkllikjgjjijigjjghijilhijkiijkikikihkkkjljihjjhjklijjmhjlkllkjlkmhhjhhkiidjhigkhihkhkfkkijojijhilihijkjikkiilmjjkkikmkkjmjikkljhhglihkijliijjmlihhmjkjikhhjglhikninijjjjkliijhklkljiljnnhkjhjhnjgikihkijhijjihjiinjijikiihkiihghhmikjihjjheggceehgfegecegdgfdgdhfffgedfegfefgegeiffgffhegeeeeeddhgfefdfeddeeffffedeedeeeeedgfefgfggedihdeefdedgdddgfdfefhdefgcedfeeeeeefggffdgdfefffgfeeeedeifeefedeffededgdffefegdffgefffefefeefdgeeefdedefdfghieeegefehgfffdeehfedeefcefdeefegegeegdddhgfefeeddeefgeeedefedfgeeeeehfgedheedgddfdfedhgfeeedfdgefffdfedfedededgdeeddgeegdefhgegfeeeffeeeggdedfedggdgfdehegehefgdgfeedcefgedgdegedhffffdffdffhdefgdffeeffedefefhffggehddeighihghhehhidijfijihfehijheffhghghieihhffffghggffgfddhggfgfgfhhhghggfgffgfgfgffhghfhghgfgedeeefhghhgggggfghhhgggighhgggfffhcgbgfefhhhgghhiihhhghgffggjihgddfehgedfegheedighhhiffefefhgggfgedegggffgejggiijjhghgjhgiiheghggihfziedjfdfhgfhgdgggggfjhhiggfhfhhghjghiiighihghighgfggfgghhhifihhghgghfghhihhigggfgfihghgffhggfhgfhhhfgjhhhhgfggfehhfhiff";
   // 大家習慣寫得比較小的字（全班平均約是一般大小的 87%）
   const SMALL = new Set("了心士台田口曲下古寸曰百才西弓幻丐甘貞刀酉由甸凸右山吉凹言北鰾酋沽盲甫刃凶石夕舌占几日");
-  // 每個字的歪斜方式：平常是「字碼除以 5 的餘數」（p0～p4）；會太像標準字的，改列在這裡指定（第 n 串用 p{n}）
-  const SHAPES = ["!',16;crv¬ÂàɡΒτДЭсẮỹ†⁑ⅴ↑→⇧≤⒣⒨┠╃╈▄➇⤵⺔⺣⻕⼥⽒⽗⽜⽵⾉⾘、ヘㄅㄲㅩㆯ㇗㇡㈘㈝㉞㉼㊩㊳㌒㌦㌰㌿㍉㍘㍱㏆㏚㑺㒓㗝㗱㟖㲋㶊㺱㻊㻞㻼䅼䇛䇹䪴丐丮丳乇乛亜亦仱伲佮佳佸侖侯侴俵俺倝偀偣偭傐傳傽僑僠儦儫兝劻勼匁匆匋匐匤匳匽卂卯却变呁呩咯咹唓唱唻喚喤嗑嗾嘒嘿噎噓噻嚷囁囆圠坃坦坵垎垓垝執埼堋堳塌塑塥塯墒墡墦壉壧壻夊奋奐妹姗姦娓婨媁媋媚嫑嫛嬃孄孝孬孱孶審寸尪岉岢岶峷崐崕崚崟嵾嶵幟幽庹廈廜弓弘弻彊彞徤復忛怠恄恉恓恢悅悔您悷愇愪愯愾慈慵憓憘憱懏懞懨懷扑找抈抦抿捐捤掹握搻摨撟撮擴攍攦旽昌晈晦暝暢曷曼朳杌杠杴枒枰栅梖梛梪棒棡楞榕樗橎橘橬檣檷櫕欑歡歫歿氐氕氚氟氤氮汯汾沺泝涌淈淍淗湭溋源溮溽滂滑滴漡潝澨濁烙煥煪熗熺熿爏爞爭牚牮牳犇犴猄猬獅獷玕玸珛珹琦瑉瑡璔瓁瓕瓚瓮甪甯甹甾畈疉病痊痏痔痞痣瘋瘕瘟瘳癇癖癯皈皵睕瞑瞥瞴瞾矃矦矺砝磥礦祝福禔禲私秮稠穫穰窄笁笚筑筠筥筯箃算管篢簊簣簼籚粯精糃糈糍糵綟縜繓繘繧繶统缹罍罒罦罺羱羻翏翞翣聹舝芚芟芤芽苛苾茗茺茿荄荓莣菚菮萖萹萾葍葡葦葫葺蒎蒢蓏蓞蓼蔩蔮蕥薵藄藘蘅蘞蘨蘭蘲蘼虮蚇蚌蚥蚾蛗蛜蛫蜧蝭螆螚螟螤蟠蠒蠦蠰衎術衝複褾覬觙觷詠詯誦謞譋讇谻豊豭豲貆貐貟販賂賑質跆跤跩踛踠踪躉躶軼輁輆輋輐輟輤輮輳轇轖辜迄透連逷遁選邛郜鄄鄘鄝酼金釖鈗鈜鈫鉄鉎鉓銅銏銔銞銲鋕鋳錇錴鍺鎎鎘鎝鎢鏀鏔鐋鐕鐤鐮鐽鑯鑹隽霈霒鞅鞔鞙韁韕韮頠額顒顗飣飭飼饑馗馜馵駘駻騞驆驕骹髰髺鬄魼鮆鰫鰿鱎鱧鳩鴇鶢鷷麡鼊路﹚﹟﹨（８ＧＬｼﾁﾆﾔﾳ🄠🄯𠲖𠵼𡛺𡟯𡼕𢈈𢌥𢓉𢖯𢖾𢛴𢰦𢲷𣑐𣖕𣿯𤀺𤎖𤐶𤘪𤛔𤥣𤨡𤩝𤪔𤪲𤳉𤷫𥅾𥡲𥭴𦅚𦒘𦮂𦻔𧁋𧉧𧬘𧰒𨀉𨂐𨂽𨆼𨍥𨦪𨪚𨭎𨯚𨯩𩃤𩅰𩗩𪃭𪆫吆", "0FNSUX]hnx¥ÍÚÛéýĒŬǑǕǙ̀ΝΧκοЙвзъỈỤỦⅫ↓↖⇄∮⏈⒉┡┤┥┦┩┪┫╡╰▎♁⬇⺀⺄⺸⻑⻠⻲⻳⼖⼠⼤⼦⽎⽓⽝⽡⽰⾀⾄⾊⾣⾧⾱⾷〔〛〴アㄆㄟㄣㄤㄮㄱㄳㄷㄸㄽㅀㅉㅋㅌㅏㅭㅾ㆑㆗㆜ㆹ㇂㇃㇈㇌㇍㉅㊕㎐㎮㎸㏠㖡㠠㫰㮡㳑㴓䀄䁥䃘䒠䒰䓝䓬䕪䡱䨏䨤丑世中丶丹乖乜乾予于互亘亯亶亻仝仧企伋伳佟俎倢僖億兀全兼决冸凑凔凙凛几办匟匼匾千占卡卽厄厎厘厧叢吏吓呑呸呾咂咜咠咥咰咺哉啀啞喪嘧噫噷噼嚤地坉坌坧坪坫坯垊垔垞垻埋埣埭堆堊堙堤堥堪堹塇塈塗填墂境墇墥墵壃壅壈壏壜壢壨大夬夭央奠奩姓娶婁孔宐官宙宭害宸寁寋寠專尺屧岷崴嵖嵲嶇左巫已巷帚幂幕幩平庫廉弝彐彙徥志忥忪忿思怡急怱总恔恙恣恧恭恵恷恼悆悐悤惇愈愍慬慶慹憑憧憶懐懼戛戟戠拏挐挲捳摏擯擹旁早昃昡春昰晉晝智暓暨暱書杈杗束条杰杺松枢柬栮桂桑桼梁梜棃棄棎棓棠椄椉椙椲榖槡槪樻檁櫐欒次歄歝殭毅毉毨毸毽氁氆民氖氥氲氽汜汥汳沘沢沬沴治泎泏泔泙泠波泯洁洋洨洼浛浤浥浨浪浯浲浹涋涑涒涪涺淄淉淝淥淬淰淶淾渀渂渒渘渙渢渨渵渼湀湆湊湋湣湨湩湮湱湷湸準溞溠溳溴溹溾滃滖滚滜滭滵漂漗漘漫漯漱漶漻潀潊潓潞潭潰潷潻潼澋澔澟澣澤澮澱濂濇濕濖濠瀇瀋瀖瀗瀙瀜瀵瀿灃灄灧灰灵烄焟焣煃熝燱燶燼爐爟爣爸爽牽犑犮犿狄狉狡独狽猓猝猞猱獨獸率玟玩玴玹珇珡珪珺現琗琶琿瑄瑓瑘瑝瑢瑧瑨瑿璋璝璭璮璸璽瓆瓌瓐瓖瓨甈甒甙甡畢畧畫畬畺痤瘛瘠盀盄盅盉盍盎盓盔盙盝盡監盭眐眩矬矻砉砼硨碁碨碩碸磐磒磤磹磾礓礰示票禀禁禩禮秐秩秴秸稟稪稫稹稾穄穉積穓穜穬窢窻竁立竩笪笸筌筵篷簋簽粗粟糓糧系緿纚缸罈罘罜罝罡罿羍美羔翳耚耠耪耯耽聇聑聚胬臦臿芊芐芩芪芯芸苗苜苠苡苴苵苹茝茡茦茫茱茶荃草荍荎荢莁莙莨莩菆菋菤菩菪菳菾萂萇萑萛萜萺葓著葵蒀蒏蒘蓲蓳蓶蓸蕇蕈藎藞藫藲蘆蘩虌虹蛝蛪蜜蜨蝞蟑蟫蟴蟺蟾蠥血衣衭衷袁袞袤袲裛裹褒襃襄襎襢襧襬覃詒誄譂譩讠设豆豋豎豤貴貽資跇跚跛跮跲跴踂踫踾蹱躎躧車軋軩輇輑輕轂轒轠迅這速逭遇遛遠邇郎酐醠重鉏鉔銎銮鋩錖錩錳鍉鍓鍡鍾鎱鏟鏢鐳鐹鑃鑇鑵鑿镇雪雯雴雵雹雿青靶鞀鞋鞏鞟鞣鞮鞷鞸韋韐韖頂頇預頑頡頰頵頸顎顬風飞飡餟餩餭餯饅饌馫駔騕騤驚髦髱鬡鳴鴌麃黿鼆鼙鼚鼨齞齮龟更洛磊量裏﹤﹩＼ｋｕｘｮﾇﾋﾚﾣﾤﾨﾭﾮﾯﾸﾻﾼﾽﾾￇ🄇𠄌𠈔𠌊𠍅𠓾𠖎𠗐𠘚𠱸𡀔𡃀𡌶𡍶𡐿𡒊𡥘𡵓𢚖𢜒𢠃𢡱𢤹𢥫𣇸𣌟𣎴𣓥𣜿𣳽𣶶𣶻𣸭𣸮𣺹𣾁𣾴𣿫𣿰𤀹𤂋𤄿𤅗𤅜𤍤𤜯𤢂𤥁𤦌𤦩𤩧𤩱𤪼𤫟𤫩𤸻𤿂𥂝𥐰𦤹𦭐𦮳𦱀𦳃𧘲𧳅𨌆𨗴𨥖𨨶𨫌𨫠𨮏𨯙𩆜𩜲𩟔𪋿𪙛", "#DOPZ`eoy|¦µÉËÓôùúĀđēŃŎƯǍǒǸΓΨωЁБЕЛРХглоухẦẨẪẫẹẾếỂỎỐốổỜừ₩€ÅⅩⅶⅹ↔⇋√∥∪≦〈⏆⏎⑸⒇⒠⒪⒯⒴⓴│┬╪◐◑♫♬⧺⺉⺛⺥⺬⺯⻆⻋⻖⻞⻟⻡⻮⼁⼎⼓⼝⼻⽅⽏⽔⽧⽷⽾⾁⾚⾮⾰⿂⿑〃〈〟〰〿こゼㄇㄌㄝㄪㄶㅁㅐㅒㅔㅕㅗㅣㅮㅵㆃㇼ㈁㈆㈋㈐㈕㈚㈤㈩㈮㈳㈸㈽㉂㋄㌅㌉㌢㌼㍳㎁㎂㎆㎇㎓㎕㏜㏿㕑㗳㘾㙈㙺㠏㠙㤧㦤㫚㯗㯲㴒㶴㷍㷳㹀㻌㽘㿜䁗䈣䉀䊌䊹䋴䔛䔮䘆䘏䘕䚡䤪䤰䤵䥑䥪䰲䱽䴉丌丨丷乍乎争亣享京仆介仚仟仮仸仺份伂伕佈作佫侈侉侢俀俅俏俞俲俷俼倆倎倚倩倳倷偂偅偌偑偖偛傍傦傰債傺僄僉僧僬僰僻儅儊儔儧儭儷儼典冀冇刂刎刘刧刱制剏剙剼劆功劤劮勂勌勑勪勯勴勹勾匈匍匒卉华卒卜卝卧卶卻厀厉厊厏厒厞厨厲叅叮吇同吞吟吪吹吾呦呵咶咻哨哭哷哿唸啐啥啪啷啹啾喍喒喡喫喺嗄嗉嗧嗬嘀嘞嘭噤噳噸嚀嚙嚞嚪嚭囈囍囪囿團圝圢圬圻坅坊坍坏坲坶坷坼垏垳垶埄埇埠埥埽堒堜堮場堵堺塄塉塒塓塘塛塢塬墀墎墖墙墻墿壋壙壚壩备外夠夯夸套奵姀姅姊姜姻娕娚娟娸婂婖婾媈媒媦嫘嫶嫺嫻嬅嬏嬭嬲孕孮學孼寗寨寫射尉尓尬尹尻局屏屔屙屭屼岆岈岋岟岣岤岩岮岸峇峊峙峛峮峹峼崍崗崠崰崵崸崿嵋嵢嵧嵻嶀嶔嶭嶱嶲巁巋帖帠帷幃幋幍幦幫幰幹幺广庱廣弁弄弆引弚弟彔彖彳彴役彾徆律徐得徠御忉怀怎怲恟悖惰惵愉愓愶慝慣慨慱慲慾憋憮憲懂懖懠懭房打扻承抅抨押拁拆拐拚拸拽拿挌挪挴捈捒捗捵捺捿掄掫掬描揙揨揭揷搆搚搟搸搽摑摥撒撗撦撫撿擄擉擎擘擧擻攔攙攭攷改敁敔敟數敻斂斥斪斯方旒旯昉昑昢昧晏晙晣晲晷晼暽曖曠朁末机杄杉杓杘枅枎枏枔枷柋柏柚柞柟柳栛栠栯栴格桇桍桥桺桿梈梓梘梬棅棔棨棲棶棻棼椋楌楖楛楠楯榃榍榟榡槓槦槶樀樨樲樺樼樿橁橋橏橕橚橨檟檲檸櫚櫥欄欱欻歔歭殷毋毛毢氳氵汃汆汎汧沊沏沔泐泞洇浺涉涓涥淦淭清渧湇湑湻漍潁潣濟濥濿灷炊炚炸烌烠烯烳焫焺煓煬熊燁燝燤燫爛爹爾牗牟牦牰犄犓犢狔狢獑獥玁玦玲珒珘珯珸珻琀琊琒瑐瑚璁璛璯璾瓗瓡瓵甄甴町画畀畊畔留畣疍疕疚疝疤疳疻疼痂痑痛痯痳痹痻痼痾瘃瘍瘖瘡瘩瘰瘵瘺療癍癎癑癚癟癠癢癪癱皊眇眥眴眾睜睯瞎瞝矏矔矘矙砰砳硇碃碍碕碗磛磧磿礜礬礻祁祚禖秆种秠稘稦稰穃穊穔穭穿窟窬窮窶竇竹竽竾笒笠符笫笭笰笹筎策筘筡筧箅箣箬箭箵篚篝篟篩篳篽簂簌簛簥簪簹簾籑籴籿粉粎粘粵糅糨糰糷糹糼紅紆級紟紤紳終絇絑絔絛絪絯絹綃綈綍綑綗綜綡綰綺緄緉緓緘緝緧緬緱緻縔縞縭縲縷繆繕繚繟繻繽續纑纖纘纛纟缶罔罻罼羚翂翑翕翛翥翹翾考耒耗耡耦聿胕胤胸脊脪腈臀臔臨舁舉舘舟舽艑艪艼芋芛芦芿苒苶苺苻茅茖荅荋荷荸莇莑莓莾菁菕菰菴萘萫萬萯萻葊葢葶蒮蓴蔌蔪蔴蕃蕝蕢蕦蕧蕬蕱薊薝藆藕藨蘑蘛蘥虈虋虍虜虫虰蚄蚎蚓蚠蚢蚧蚰蚱蚶蚿蛃蛅蛞蛣蛨蛷蜎蜕蜤蜩蜳蝌蝏蝑蝟蝠蝨蝪螂螒螖螗螥螫螰螵螺螽蟈蟉蟘蟝蟢蟦蟬蠀蠊蠏蠔蠙蠠蠣蠨蠭蠲衕衚表袇袾補裫褓褥襔襞覉覊見覤觖觠觥觴謴譍譽讎谽豑豖豹貁貒貗財賄賝賱賻贅赮趴趹趼跈跍跖跗跰踄踉踎踓踖踘蹏蹜蹢蹭躋躕躤躩躲軌軏軠軥軹輅輖輗輯輰輵輿轉轎轓轢辥邘邢邧邶邻邽郄郇郊郙郣部郬郲郼鄁鄋鄕鄚鄟鄣鄤鄮鄸鄽酇酌醑釘釢釦釧釪釬釱釴釵釹鈀鈅鈈鈉鈏鈒鈓鈔鈙鈣鈨鈰鈱鈲鈵鈶鈷鈼鈿鉀鉁鉆鉉鉊鉋鉐鉘鉚鉝鉣鉤鉧鉬鉮鉺鉻鉼鉿銁銂銆銇銌銑銖銙銛銥銨銩銪銹銾鋁鋃鋐鋗鋙鋡鋦鋲鋸鋿錄錆錎錓錝錧錬錵錶鍀鍊鍏鍒鍔鍗鍜鍞鍣鍨鍭鎁鎄鎆鎉鎐鎔鎕鎞鎤鎬鎰鎸鏇鏎鏑鏛鏞鏪鏮鏱鏸鏽鏾鐂鐇鐈鐍鐔鐗鐛鐠鐥鐦鐫鐰鐲鐷鐸鐺鐼鐾鐿鑌鑐鑑鑕鑘鑛鑢鑪鑬鑱閉間闀闞闣阜阝阳隒雗雰雸雺霧霯霿靕革靬靳鞂鞥鞪頍頒頕頜顉顊顓顙顜顣顦顨食飴飹餂餈餥餮餳餹饎饗饜饡駁駅駋駚駬駱騂騇騌騛騥驈驒驗驫髀髏髣髼鬈鬊鬋鬐鬕鬘鬚鬞鬟鬤鬳魑魖魛魴鮃鮈鮍鮒鮗鮦鮫鮯鮰鮵鮿鯄鯓鯱鰅鰊鰣鰨鰭鰲鰼鱋鱐鱕鱝鱳鳺鴉鴘鴝鴢鴶鵀鵅鵊鵙鵷鵼鶆鶋鶐鶟鶤鶳鶽鷂鷌鷑鷛鷯鸗鸟麄麍麞麨黁黕黚黟黮鼇齃齐齺齿龧龬鿈駱來賂勒勉ﬀ︑︳！＆／？ＤＩＮｚ｠ｨｬｭｶｹｽｾﾀﾃﾅﾈﾍﾒﾗﾛﾜﾦￃￄￜ🄘🄝🄢🄧🆐🉄𠁨𠂆𠇁𠈹𠍇𠓗𠖳𠬍𠯋𠳓𠴕𠴨𠵇𠶜𠸊𠸎𠸏𠹸𠺌𠻗𠿪𡃤𡅈𡊨𡌃𡌄𡏾𡘓𡛀𡜼𡞫𡠨𢉼𢑥𢔛𢟍𢣁𢥧𢱕𢶕𣁄𣈯𣋠𣔙𣖜𣘼𣙟𣭚𣸯𣸹𤉶𤌴𤏲𤑛𤘘𤥂𤦈𤦸𤩷𤴆𤺥𤾂𥀬𥈠𥑮𥜆𥥆𥯤𥳀𥺂𦄂𦅜𦑊𦛨𦤎𦮖𦱾𦴦𦷜𦹷𧅥𧝁𧡘𧢲𧶽𨀣𨀤𨈘𨌯𨌺𨚪𨚼𨛦𨜓𨦉𨧡𨧣𨧨𨧹𨧺𨧼𨨩𨩇𨩊𨩋𨪁𨪃𨪛𨫋𨫢𨫪𨬡𨬬𨬭𨬯𨭆𨭐𨮙𨯅𨯔𨯵𨰉𨰝𨰦𨰫𩓥𩙿𩥪𩧃𩧉𩲭𩴾𩸆𪃾𪈠𪈳𪎩", "%>¶÷ƠưΚΟМЫпшḾ—Ⅳ←⇌⇨∃∠≠≫␣─═╮╱╳▐◦☎☜⺃⺗⺜⺞⺫⺲⺹⻃⻇⻗⻦⻧⻫⼀⼣⼬⼶⽐⽨⽩⽶⾋⾝⾽⾾⿈〜〧ラーㅘㅜㅡㅢㅫㅺ㆓㆙ㆨㆻ㇀㇆㇐㇕㋌㎌㎛㎵㏓㏗㑀㓁㕲㕷㘥㵑㷛䉪䒏䧥䬬䬷䳡与乔休佒体侏俔俙俤俱俸倮偈偮傃傎僓僼儐儸兑兴冊冖农冪冰况凵匎卣卬卷去呻咅咏咔哆哞哮哼唋唥售唯唴啈啍啵喬喰嗅嗔嗛嗱嘆嘣嘲嘳噌噴噹嚌嚵嚹囱坤垖堸夕夥奓委孟宇宰寒寱屐岐岕岬岹峒峖峥峰崘崛崢嵉嵎嵑嶙嶮巂帛帡帥幈幎幗幝幡幧并异弮徻忭怋悇悌悍悿愌慊慎慒憐憣憬憹懌懾戓戧戬才抔捄捧掭揀揁摞擼敹旿昇昏易晬晽暋暕暠暤暩暯曲曵曾朄月本杲柛桌梀棋棘棟椑楒楫楴榫槑槔槙樏橆橾檾櫑櫓欴欶歺殠氓氛氝氺汫沐泛泲洗浶涀涅涊淋淨渴湦湯溓溢溻滊漁漟潕潠潴澡濢濬瀷灐炪烈煉營燴爡爫爵犦犭狆猂猖猥獈獪珼甞甬甲畆畕畭當癶皀皏皜皤皭眒眹瞓瞙瞬瞶瞼矨砯砷碘磉磏礨祇祌祑祙神祩禈禗禛禺秝秫稈稺穸窖窠窯竂笋籄籰籵粬繇罧署羛羴翫肙舊舑艹芻茤茸葽蓒藚蘪螢蟹蠤补衴衹袡袼裉裗裬襍襐襮覕視覘覟覩覮覾角觺詨詼誁誤諌謍識譝譧譱讀讅賀賨贔辣酜針铁镻闅闐陴隓隗雀雧霤鞌韠韻頧顆飥餓餫饓饙饞馣馽駷騍驡骨鬠鬥鬪鬯鮢鯗鱟鳵鴄鴷鵨鶛鶴鷿麤黾鼠鼾齬齻龢龫賈弄凉呂年︷︹︺︾﹇﹈﹢﹫６＝＠ＥＯￏￓ￣𠂔𠄎𠋀𠐔𠐟𠥹𠰺𠺪𠽤𡆀𡧛𡨴𡩅𡸷𢫕𢲡𣇈𣈏𣈱𣉞𣘚𣵀𣶸𣽿𤇍𤏁𤠒𤰉𥌑𥫗𦉪𦍌𦧲𦴤𧘇𧘹𨐒𨠫𨥉𨺲𩐠𩑈𩤯𩺰勇", "5:\\l{´ÆáíîðûěǏΥГТЯяẼứ↙∧⏊⏋┆╽♭♸⺈⺌⺍⺢⻊⻏⻓⼅⼋⼟⼩⽙⽴〉〞〣〲ゥパㅅㅎㅨ㆟ㆩ㇚ㇹ㎽上丬亅伃凃卩吉堅堔崡崹忐恿慇拳榲毄氷汁汗沪沭泿洡浞涆淟淴添渾点爿璶組蚆郋郞鉍长︱﹙﹞＇Ｆｒ｝｢ｧｱﾏﾘﾶ￤𢜛𣲙𤦏𧊶𭕄", "&BE_bâåóū˫δ―‡≢≶╴▋☆♮♯⺝⺺⺾⺿⻀⻘⻝⼗⼧⽊⽺⾞々ㄘㄜㅄㅶ㆒ㆴ㇖㇛㎚东丰串今会僨兪兮午取合唘囊垜夆夲学宀守寮尒岒崎嵰嶂彆暲木未森榦毌氠洚洬涂淠灬祼窴竒笮羊肀荼蔈褰賌车邮鈡韦頌飦餌餎鬢鵪齒艹艹︒﹀﹘＋－３｡ﾴ￢𠆤𡘊𡺨𤣩𦘒", "sˋжủⅰ♥✚✽⺭⻐⻙⼂⽃⾟⾩⿏゙ㅑㅥ䥥事余儽冑冷十卑咋咱員嚓墓夅孓宁宋宕寕崥嶧惧斗會歙歯氡氯氱汻泋珅申皁眷督睿矗穹苓貵軬辛辠銿鋧钅顋饣鶱串卑﹁﹂０Ｘｴｺﾓﾖﾹￆ￬𠏉𡿨𥅽𨸏", "-.ª°ˉˊΞ›Ⅰ⓫⓬⓭⓮⓯⓰⓲⓿╶╼▌◆●☀★☗♠♣❶❷❸❺❻❼❽❾➊➋➌➎➏➐➑➒⺘⻂゚゜㆐扌衤飠麠＊Ｚ￩🄌🅐🅑🅒🅓🅔🅕🅖🅗🅘🅙🅚🅛🅜🅞🅠🅢🅣🅤🅥🅦🅧🅨🅩", "+Ιε∣⓱⓳╵╷✿❹❿➍➓⺅⺩〡・㇑丯）ｷﾐ￫🅝🅡"];
   const CHUNK = 120;        // 展示區每段字數（要能被每種欄數整除，CSS 的 120 也要一起改）
 
   const $ = (id) => document.getElementById(id);
@@ -342,16 +332,217 @@
       (b.shown.extra ? `　·　字型另外多了 ${fmt(b.shown.extra)} 個字表以外的字` : "") +
       (b.problem ? `　·　${b.problem}，先用系統字型顯示` : "");
 
-    const shape = new Map(SHAPES.flatMap((s, n) => [...s].map((c) => [c, n])));
     const width = new Map([...(b.hand || [])].map((c, i) => [c, parseInt(HAND_WIDTH[i], 36) || 24]));
     let html = "";
     chars.forEach((c, i) => {
       if (i % CHUNK === 0) html += "<p>";                           // 下一個 <p> 會自動結束上一段
       const kind = missing.has(c) ? `miss" title="字型裡沒有這個字` : b.hand?.has(c) ? "hand" : "gen";
       const style = (width.has(c) ? `--w:${width.get(c)};` : "") + (SMALL.has(c) ? "--size:.87" : "");
-      html += `<span class="${kind}" data-c="${esc(c)}"><i class="p${shape.get(c) ?? c.codePointAt(0) % 5}"${style && ` style="${style}"`}>${esc(c)}</i></span>`;
+      html += `<span class="${kind}" data-c="${esc(c)}"><i${style && ` style="${style}"`}>${esc(c)}</i></span>`;
     });
     box.innerHTML = html;
+    if (!b.problem) writeByHand(b, box);
+  }
+
+  /* ---------- 一筆一筆重寫 ---------- */
+  // 右格的字拆成筆畫，每一筆各自轉一點角度、移一點位置、長短差一點，再用同一枝筆的粗細畫回去（字型檔不變）。
+  // 作法：把字畫成小圖 → 削成一條中心線 → 在交叉處把方向最順的兩段接成同一筆 → 每一筆自己動
+  // 第一次寫得太像標準字、要換寫法的字：第 n 串寫到第 n 次才夠不一樣（全部的字都比對過）
+  const AGAIN = ["!&3;AHSos¥ÁÈÎ×áéíòùûēĚńŭǑˋ˫ΑΓΣδεκИЛТУХЭЯблоръḾẩỀốỔờủỪừửữỲ†‡‰ⅡⅤⅦⅩⅴ↖↙⇅⇐⇔⇵∇∈∦≧≲≳⊅⊖⊗⊙⊥⌆〈⏌⑥⑷⑾⒟⒢⒦⒭⒮⒵ⒽⓀ│┊┠┡┬┵╊╱╳╴▔◇◑☆♬♼➄⺆⺊⺌⺐⺑⺔⺖⺘⺙⺝⺢⺧⺩⺫⺰⺳⺵⺹⺺⺻⺽⻀⻂⻔⻕⻗⻙⻚⻟⻧⻮⻲⼋⼍⼏⼓⼛⼟⼢⼤⼧⼩⼬⼮⼶⼹⼻⽃⽊⽏⽔⽕⽖⽘⽛⽝⽟⽥⽨⽮⽯⽰⽷⽽⾁⾂⾃⾆⾌⾒⾕⾝⾤⾧⾾⿇⿈⿑々〚〝〳しらアエゲトニハパャロヴヺーㄉㄐㄑㄝㄤㄫㄱㄲㄹㄺㅏㅐㅒㅗㅠㅴㅶㆄㆇㆈㆉ㆓㆙㆜㆝㆟ㆨㆩ㇃㇄㇆㇍㇔㇛㇡ㇷㇻㇽ㈔㈙㈞㈪㈯㈱㈻㈽㉩㉪㉲㉿㊡㋁㋃㋅㋌㋏㋩㌂㌏㌔㌗㌞㌟㌦㌪㌯㌲㍊㍐㍘㍙㍜㍝㍡㍶㎀㎆㎇㎌㎏㎚㎣㎲㎸㏁㏃㏍㏏㏒㏕㏝㏨㏸㐵㑀㑽㒓㒯㓁㕸㖘㗁㗖㗝㗱㘣㙉㙟㚱㛄㛅㛝㛢㛵㜁㜍㜥㝀㞗㟖㠙㡣㤧㥣㦛㧜㧸㨆㨪㩦㬫㭱㮖㮡㮼㮾㯬㰘㳑㳜㴲㵌㵑㵢㵯㶊㶥㶭㷇㷫㷴㹴㺨㺭㻗㻡㻧㻳㻿㼀㿗㿜㿭䀄䀹䁥䂨䃟䃺䅼䆲䊔䍮䐁䐓䒑䒟䒠䒷䒽䓀䓡䓩䔃䔛䔧䔮䕢䕪䗩䘏䛵䝏䝼䞦䟕䠋䡝䢛䣳䤞䤥䤪䥪䧧䨏䫑䬐䭰䭾䮾䰄䰻䱭䲰䲷䴴丈丘业丫丸丼乃义之乖乣乹乿亁亃了予争二亓五亙亦亱亹亻仁仃仈仌仍仕付仙仞仹份伃伉伋伎伏伒伓伕伝伢伺位低佑佝佡佧佫佮佴佷佺佾侀侁侃侊侏侐供侟侨侯侲侴侶侺便俀俁促俋俗俘俚俜保俥俱俸俼倀倐們倒倓倔倘候借偀偈偌偑偕偟偡偩偭偮偰偶偸傀傈傋傐傑傔傛傪傱傺傽僄僇僎僖僤僦僩僪僫僮僰僶僷僸僼儀儕儘償儡優儫儵儷儼允兄充兡兢兤內全八兹冀冊再冗冘农冰冱决冴冶冽凈凊凎凖凟凡凾刂刌刕刘到刼前剪劆劊劍办务劤努劬勂勉勎勏勐勓勦勧勯勷勸勹包匋化匽卒卞卡卣卯却厂厒厞原厦厮参叄友叒取叡叩叫可号吁吆吇合同吐吘吜吤吧吮吳呅呇告呌呔呠呧味呺呻呿咔咕咗咢咤咫咬咻哀哄哈哖哩哿唃唍唔唘唚唦唶唹唻唼啃啉啕啝啦啪啲啻喆喦喬喰喳嗍嗐嗒嗛嗞嗤嗦嗬嗮嗯嗱嘀嘁嘈嘌嘍嘏嘔嘵嘻噀噈噉噟噥噫噷噹噻噿嚃嚐嚒嚕嚗嚘嚯嚽囀囁囅囍因囥囦囱囻国圂圃圕圠圣地圲圴圿址坃坆坊坋坎坔块坟坦坨坩坪坰坱坳坵坸垊垍垗垘垛垜垮垸垾垿埁埄埉城埒埡埤埭埵堀堊堒堔堚堛堜堢堣堥堮堶堷堺堽塋塐塓塛塟塢塩墆墇墉墌墍墒墙墟墤墦墧墨墱墼壃壄壎壕壚壝壧壩壯売壺壻壾夃夅夎夐夒夝夠夥大夯失夲头夸奀奋契奠奡奧奪奲奶奷奼妁妃妍妏妐妗妶妹妽姇姌姎姐姒姖姜姩姻姾威娃娋娕娗娘娙娩娮娵娷娹娽娾婃婄婙婞婟婨婷婾媓媕媖媟媡媢媥媬媱媷媸媾媿嫁嫃嫆嫌嫓嫗嫟嫠嫡嫢嫪嫴嫶嫹嫻嬏嬐嬔嬛嬝嬞嬣嬨嬬嬯嬸孁孂孄孅孇子孓孔孩孶孽宍宏宗宭害宵家宷密寑寗寘寛寜寣寨審寮寺射尋對尒尕尖尚尞尣尬尷尸屍屝屠屧屳屾岄岅岍岏岐岒岓岔岕岟岡岯岰岴岵峎峏峑峗峮峱峿崉崋崌崔崕崟崤崧崱崲嵂嵊嵑嵢嵨嵱嵴嵻嶁嶂嶊嶕嶛嶧嶬嶮嶷巁巂巈巉巢左巰巽帑帔帕帘帟帡帪帮帶幁幎幒幕幛幦幪幭幵广庀庆庈床序庙庨庫庮庶庸庽廈廎廝廡廸异弄弆弋弝弟張弻弼彃彆彈彊彋彏彔彘彙彝彣彤彷彻征律徑徒徫徺徽忄忍忓忞忡忤忰忳怋怏怐怒怔怢怣怤性怪怫怭怱怷恃恅恊恘恤恭恲恿悊悌悎悐悔悝悠悤悱悵悸悺悿惈惉惚惜惟惱想惵惺惿愋意愒愔愩愬愰愴愷慅慏慓慗慙慚慟慤慦慷慼憁憂憃憋憌憎憩憫憲憵憹憺憽憿懀懂懅應懌懍懐懖懢懥懦懭懱懵懶懹懻戌戎或戛戡戢戫戭戳戴房扁才扎扦扨扭扮扱扴扷承抂抆把抑抓投抪抱抹抽抾拃拈拐拑拗拙拮拱拵拷拻挀指挋挓挕挲挺挽捅捉捋捎捏捑捕捖捧捱捵掃掏掘採探掣控掬掹揀揄插揕揘揙揞揢揥揫揮揳揶搉搑搢搬搭搴搶搷搸搾摃摋摏摓摤摩摬摵摷摿撋撍撏撕撖撗撜撟撣撩撫撮撰撿擁擃擎擐擔擘據擠擥擩擭擰擴擷擼攃攆攌攔攜攝攞攢攣攦攴收敍敢敧整敵敷敹敻敼斀斁斉斕斗斨断斲斳方旃旄旅族旐旖旗旚无旬旭旺旼旽旿昄昘昚昝昦昭昵晁晄晌晓晡晢晤晦晧晨晪晲暇暉暕暘暚暤暨暭暶暸暹暿曡曣書曹朅朌朕朙望未本术朱朲朶朼朾杒杕杜杝束杧杫杮杯杳杵杼松枂枅枆枒枓枚果枟枮枲枼柀柃柄柅柉柊柍柑柔柣柭柯柴柵柶柹柾栁栄栍栓栗栚栝栠栦栮栯栲根栾案桍桑桙桝桫桮桸桻桼桿梃梄梅梆梉梓梛梟梪梫梯梱梶梹棉棌棍棎棓棕棘棜棠棥棧棨棲棳棺棼棽椄椋椏椔椕椘椙椥椻椽椾楁楅楉楏楖楛楟楡楢楧楪楫楯楶楻榃榐榑榖榘榚榞榥榦榧榯榱榴榶榷槍槔槕槖槭槱槴槹槺樁樇樈樏樑樔樣樤権樫樬樴樺橅橈橊橋橎橓橛橠橣橥橧橱檂檃檄檓檕檚檛檜檧檬檭檯檶檾櫄櫇櫘櫚櫜櫝櫧櫮櫰櫿欀欋欑欖欙欞欫欴款欿歅歇歉歍歎歐歙歟此歧歭歮歯歸死歾殁殊殎殥殦殭殲殼毀毅毇毊毌每毒毤毨毸毻毾毿氂氆氈氋气氟氠氡氤氮氱氳水氶氷永氹氿汅汐汔汗汙汚汧汪汫汱汲汹汻沃沄沇沌沎沐沒沖沙沚沜沝沪沰河泑泔法泝泞泣泥泫泭泱泲泿洊洎洒洔洖洚洝洠洡洢洤洧洫洭洱洸洹流浜浥浧浨浩浱浶浽涂涅消涊涌涔涥涫涮涱涳涶涷涸淂淆淇淊淍淔淝淣淤淧淩淪淮淲混淼淾清渘渙渝渞渦渧渨温渫渱渲渳湁湉湊湐湓湖湞湣湳湴湶湷湸湹湻湼満溆溈溋溎溒溓溗溜溠溥溧溨溲溹溼溿滀滄滋滍滏滐滑滔滝滬滵滶滸滹滾漈漉漎漘漙漬漭漮漿潀潏潚潞潡潤潦潬潭潲潶潷潸澋澌澎澗澡澩澮澰澱澴澷澸澾澿濇濎濜濝濟濠濨濮濰濷濽瀁瀄瀅瀆瀇瀉瀕瀙瀚瀜瀤瀦瀩瀬瀴瀸瀻灀灂灈灊灒灞灠灧灨灪灮灲灳灼炁炆炑炙炡炤炪炫炮炵点炼炾烇烋烏烡烢烱烴焄焓焙焚焟焥焦焬焰焱煃煄煓煠煨煪煬煴煾熀熅熇熈熑熖熣熦熵熸熹熽熾熿燀燁燈燊燎燒燔燘燜燝營燹燿爅爆爊爌爎爔爖爞爬爻牂牆牉牗牛牝牢牣牥牮牳牸特牻牾犂犆犋犑犓犔犖犝犢犼犽犿狋狐狑狖狘狙狠狤狳狴狷狺猐猒猖猛猝猪猫猶獀獁獄獆獉獌獏獕獘獝獪獳獾玀玃玄王玎玏玝玤玨玩玪玬玭玲玴玾玿珀珃珆珇珕珗珚珝珹珽琅理琈琑琛琦琮琰琶琸琹琼瑀瑂瑄瑎瑜瑝瑞瑯瑱瑲瑺瑼瑾璅璆璌璗璘璛璝璨璪璫璱璷璺瓁瓇瓓瓖瓗瓠瓵甃甅甍甔甖甙甞產産甪甭甯由甲男甸畆畇畋界畍畓畛異畷畾疀疃疉疊疔疴疼疾疿病痍痝痡痢痧痱痵痹痾瘀瘇瘉瘊瘋瘙瘝瘠瘡瘤瘨瘰瘱瘲瘸瘻癃癈癉癍癏癒癙癠癤皒皓皖皛皝皫皮皵盂益盍盒盓盚盛盤盭盯盲盳直盼眄眥眫眭眯眳眷眸眽眾着睋睔睛督睧睩睫睶睷睹瞅瞌瞎瞐瞕瞖瞘瞚瞥瞺瞻瞾矌矍矔矜矯矱石矹矺矻矾砅砊砌砍砎砘砝砠砡砭砯砰砸砼硂硆硒硓硔硠硤硦硩硫确硱碃碆碍碓碔碞碟碧碩碬碭碱磂磄磋磌磍磒磓磕磠磨磭磮磵磷磹磺礋礓礛礣礪礰礸礹祉祋祓祔祜祢祣祱祳祴祺祼祾禀禁禈禒禔禝禠禮禱禳禵离禽禿私秋种秕秗秚租秣秤秥秫秬秭秱秲秷稀稂稍税稓稗稚稟稠稦稬稱穆穈穉穊積穓穖穠穢穩穭穯穱究穸穹穽穿窄窋窔窖窗窚窢窩窫窮窰窶窺竄竌站竟竣竧竪竹竼竽竾竿笈笊笋笛笣笫笵筄筅筇筍筎筘筡筤筮筰筻箑箔箚箛管箷篆篊篏篐篔篕篚篢篤篰篺篽簀簁簛簜簠簣簩簭簮簵簹簾籃籄籈籉籙籝籥籸籾粁粃粄粈粑粜粞粟粠粢粨粯粹粻糇糔糗糙糪糲糺系糽紇紊紑紒紞紥紳紵紺組絇経絎結絛絟絤絪絸絽綋綔綗綡綦綧綨綪綱網綴綾綿緇緉緊緐緒緔緩練緼縇縈縊縌縖縚縝縟縩縫縭縺總繀織繞繡繨繫纁纂纒纟纬缸缿罀罁罃罐罒罛罜罦罵罸罼羕羠羭羲羳羹翊翐習翛翣翨翫翭翳翵翺耂耡耦耰耱耻耿聃聈聉聊聖聜聡聣肋肌肍肓肝肟股肤肵肶胂胃胉胝胤胵胻胼胾胿脆脊脎脡脧脩脪脰脹脽脾腄腆腟腪腰腲膆膝膣膮膱膺膿臃臈臒臛臨臲臸臻興舍舑舒舕舛舝舠舥舯舳舵舺艀艎艏艥艫艮良艶艹艻艿芀芅芓芔芙芚芛芝芥芫芮芯芹苂苏苖苛苜苠苨苫苮苵苸苾茅茉茎茝茬茭茯茵茸荇荍荒荓荷莇莑莔莧莰菁菆菇菎菏菔菕菥菪菳菴菸菺菽萍萔萖萗萘萠萯萵萷萸萿葆葊葎葒葕葞葨葱葶葷蒀蒑蒒蒟蒢蒬蒮蒱蒺蒼蒾蓀蓁蓅蓑蓔蓗蓡蓩蓪蓮蓷蓸蓺蓻蓼蓾蔂蔆蔉蔋蔏蔔蔚蔡蔣蔪蔫蔮蔱蕀蕋蕎蕑蕒蕓蕕蕖蕡蕣蕦蕭蕮蕰蕾薅薊薍薏薑薓薕薛薟薢薤薯薱薽薿藁藇藒藚藝藡藤藥藦藧藨藬藲藺蘀蘃蘅蘆蘔蘗蘚蘜蘢蘪蘼蘿虖虙虧虪虵蚇蚋蚌蚓蚝蚟蚤蚮蚳蚸蚼蚽蛀蛄蛇蛓蛔蛖蛜蛝蛞蛦蛪蛫蛶蛽蜃蜈蜍蜖蜙蜜蜰蜷蜻蜼蝃蝆蝎蝓蝖蝗蝞蝩蝪蝬蝭蝰蝺螂融螓螙螚螛螞螫螲螶螷螽蟆蟈蟔蟞蟡蟢蟣蟤蟫蟬蟯蟳蟴蟶蟷蠉蠊蠋蠘蠜蠫蠰蠼衂衄衅行衎衏術衖衝衤补衭衲衵衹衽衾袇袏袜袾袿裁裍裘裚裞裠裡裧裫裮裲裵褁褋褎褒褡褳褼褽襁襇襊襘襝襞襦襬襸覀覉覜覞覣覦覰観覷覾覿角觔觤觨觴觸訄訊訑訓訕訞訧訬訰訵詅詈詎詝試詩詬詯詹誁誄誅認誐誖誚誜誝說誯誰課誶誼誽諀諂諍論諝諥諦諱諴諸諹謂謈謊謒謖謙講謜謟謩謪謫謮謯謳譆譍識譙譚譝警譨譩譯譹譼讅讆讈讓谿豋豏豖豛豝豥豪豭豰豲豳豷豸豻豽貀貁貆貊貏貚貢貥貪貱貲貵貺費貼賀賁賄賏賑賔賕賖賤賦賧賩賭賳賺賻購賽贃贅贏贑贒赨赹趀趂趋趍趕趖趙趠趪趬趮趯趵趶跂跆跋跌跍跎跐跖跗跙跚跜跣跤跩跭跮跳跴跺跼跽踁踅踆踇踔踕踝踞踢踣踦踩踪踭踲踴踸踹踾蹉蹎蹓蹙蹧蹪蹫蹱蹴蹶躁躄躈躌躞躡躥躩躪躲軀軑軖軙軚転軭軯軺軿較輅輞輤輰輻轀轃轅轆轒轖轚轝轟轣轮输辣辭辴辶辺辻込迊返迗还迠迦迪迫迭迷迻逆透递逕逩逭逮週進逷逸逾遁遏遑達遳遵遹邂邃邊邍邏邐邘邙邞那邧邨邰邲郅郇郟郤郵鄀鄂鄋鄎鄖鄘鄩鄰鄴酁酊酏酕酖酗酚酜酞酟酪酳酵酶酸酹酺酼醀醁醌醐醒醓醡醭醰醲醴醵醼醾野釨釪釬釭釱釴釹釺釿鈁鈂鈈鈌鈘鈣鈫鈮鈰鈲鈶鈸鈹鉆鉏鉕鉚鉛鉜鉞鉪鉫鉮鉯鉸鉽銁銂銄銆銉銌銏銙銣銧銱銳銴銶銻銾鋁鋈鋉鋌鋐鋕鋞鋣鋥鋧鋴鋶鋸鋹錀錇錔錕錛錤錧錬錭錮錯錰鍀鍇鍍鍐鍒鍕鍟鍤鍥鍫鍱鍶鍹鎃鎐鎔鎟鎧鎮鎲鎷鎸鏇鏋鏑鏖鏡鏢鏨鏮鏵鏷鏸鏺鐁鐂鐑鐖鐗鐛鐯鐸鑀鑂鑄鑅鑈鑊鑌鑔鑗鑘鑢鑥鑩鑵鑼長閅開間閠閩閲閽闐闒關阜阠阪阬阴阹陀附陏陛陜陡階隑隣隱隸雀雁雎雙雛雰雴雵雸雺霂霉霋霎霕霘霙霤霥霦霩霬露霺霽青靚靨靬靭靮靺靾鞄鞉鞊鞎鞫鞾韈韋韐韓韕韡韮韰韹韺韻頇須頊頌頏預頑頕頚頛頝頤頨頩頮頳顀顁顄顆顉顓顙顜顣顤顥顧顪顬颭飋飛食飡飬飰飲飺飼飿餀餓餔餗餛餜餭餱餲餵餷餽餾饃饋饌饐饕饙饢馛馜馞馦馧馬馭馲駃駇駐駒駘駛駝駟駮駵駷駺駿騌騜騡騣騭騹騿驁驃驊驎驗驙驞驣驨骱骵髊髒髰髻髼鬃鬆鬋鬎鬨鬱鬴鬼魉魊魌魗魟魡魣魤魩魰魱魼鮀鮁鮃鮆鮛鮢鮣鯀鯕鯟鯩鯪鯸鯽鰇鰌鰔鰕鰣鰲鰴鰶鰷鰽鰿鱀鱊鱓鱙鱟鱲鱴鳭鳳鳼鳽鴂鴒鴠鴳鵀鵂鵉鵋鵌鵛鵞鵨鵩鵫鵱鵵鶁鶛鶧鶬鶭鶶鷈鷎鷚鷝鷳鷶鷼鸀鸂鸆鸋鸌鸑鸙鸞鹽麄麉麎麒麔麖麜麝麩麪麫黀黃黄黏黓黢黧黨黮黰黺鼀鼂鼉鼘鼠鼨鼩鼭鼯鼷齅齆齌齎齏齒齕齜齠齢齧齫齺龐龦鿈更車喇櫓鷺凉年烈利易理淋拓洞暴墨ﬂ︕︖︶︸﹀﹁﹚﹝﹞﹢％：；ＡＦＴｒ｛｡ｩｫｯｶｷｸｹｼｽﾁﾃﾈﾊﾕﾙﾚﾡﾤﾦﾧﾪﾲﾻﾽￍￎ￦🄅🄘🄚🄨🄯🅛🅨🉆🉇𠃋𠄎𠆩𠇲𠍁𠏋𠐔𠐟𠒣𠖎𠖥𠗕𠗠𠘑𠘙𠜎𠧧𠨑𠫂𠮟𠰴𠱃𠱷𠲍𠳕𠴲𠵆𠵌𠵾𠶖𠶧𠹶𠹸𠺘𠺢𠻘𠻝𠻻𠼰𠼻𠾴𠿫𡁯𡂈𡂝𡉏𡊩𡋣𡒊𡓨𡓽𡚸𡛾𡝱𡞫𡞰𡞳𡟙𡟜𡟹𡡅𡣑𡥘𡥼𡦈𡨭𡭄𡸜𡺨𡻕𢅳𢌡𢒰𢙺𢜒𢜛𢞁𢤦𢥧𢦓𢫦𢱢𢲩𢳂𢳉𢹂𢺋𢿣𣀳𣁦𣂎𣂷𣄃𣆂𣆥𣇈𣇷𣈯𣈱𣈳𣉞𣊬𣋠𣏵𣏹𣕑𣕧𣖕𣖜𣖻𣗍𣘚𣙙𣙷𣚦𣜠𣜯𣞢𣞼𣟕𣟖𣲷𣳾𣳿𣶶𣶼𣶽𣸮𣽁𣾀𣿀𣿭𣿯𤀺𤁗𤂋𤂌𤄏𤄙𤇍𤉖𤊄𤊕𤊿𤋺𤍤𤐵𤑚𤕸𤗈𤜆𤞏𤟠𤠒𤢂𤣰𤣿𤤖𤤗𤤙𤥀𤥵𤥿𤦉𤦊𤦋𤦍𤦎𤦤𤦻𤨓𤨪𤩊𤩏𤩝𤩷𤩸𤩺𤪕𤪱𤫀𤭮𤺥𤺧𤾆𤾩𤾸𥀬𥂝𥇍𥇣𥊙𥕞𥕦𥗛𥛶𥜽𥟟𥩔𥮉𥮴𥰁𥳀𥳾𥺃𥺦𦀡𦇝𦉡𦍑𦏸𦐑𦒘𦚯𦚵𦝁𦠜𦦵𦨴𦩒𦬓𦭐𦭑𦮳𦯀𦱀𦲀𦲷𦳀𦴢𦴣𦴥𦴦𦴧𦴨𦴪𦵴𦶢𦶣𦶥𦷪𦸅𦹮𦹷𦻓𦿟𧂈𧂭𧂮𧅥𧇍𧉧𧏿𧒆𧕴𧗤𧗽𧞄𧣈𧥺𧧝𧨊𧨾𧩙𧫴𧯯𧰒𧴯𧵔𧷜𧾷𨆉𨈇𨈘𨋍𨌘𨌺𨐒𨔁𨕬𨘀𨘻𨜏𨤍𨤳𨥈𨥭𨦨𨦸𨧨𨧹𨧻𨨥𨨩𨨲𨨶𨩆𨩇𨩈𨩉𨩋𨪚𨫀𨫆𨫋𨫠𨫣𨬫𨭦𨯗𨯚𨯨𨯫𨯿𨰣𨳒𨻧𨿅𩁹𩂈𩂯𩂰𩃀𩄼𩇕𩐿𩗴𩡗𩣺𩤯𩥪𩧃𩱳𩲭𩵼𩶘𩸆𩺬𩻃𪆵𪈠𪈳𪊽𪍑𪗆𪗋𪙛𪷿𭕄蜨", "8BEG`§°ÆâåôõāĒŎŨŪƠưΒχБЙРЪфỐổỚỞỠỬỴ…℃∀∏∕∧∮≶⌒⒝⓫┆┌┞┤┧╈╢╼▱♁♯➊➌⺍⺲⺶⻆⻑⻜⻩⻭⼆⼳⽉⽋⽡⽢⽵⾅⾎⾫⾲⾷⿍⿐⿒〓〜〱ブヷヽヾヿㄋㄎㄏㄥㄨㄪㄴㅂㅕㅡㅣㅦㅩ㆖㆞㇁㇎㇕㇗㇚ㇲ㈼㉃㌢㌤㌰㍽㎐㎙㎛㎜㎱㎵㏉㏋㏎㏜㏻㒖㕷㖭㜊㞹㟸㠠㤈㥍㥸㩋㩞㫲㭘㳋㴓㵆㷷㹀㺪㽘㿀㿥䄎䅬䅿䆁䉺䋴䏁䏰䓫䕒䕘䕷䖳䘆䘕䜓䤰䨤䮝丌个主丿久乳乾亂亠亷他仝仡代以仨仮仿伂伄伐休伨伬估伳伷伻佃佅体佗佩來侳俉俑俓俛俽倉個倍倎倫倱倳偍偙偢偣偦傌傏傚傮傳僁僐僛僠僨儂儋儐儦儨儲儹儿先兌兝兞公共典冲冷凗凜凢出刡刵剆勝募勤勺匁匟匾卜卟占厝厥厭又叔台各吪听呀呤呸咋咎咷哣哭唁唯啅啟啣啥啱啼喭嗟嗧嗩嘪噃噤噩噾嚙嚤嚧嚾囉囪圌圛圞圯圾坉坍坛坫坷垃垙垞垶垺埆埕埜埢埥埬堤堪堵塯塲墀墁墂墔增墡墰墻壅壒壞壨壮壿处夊夕太夬夾奐奓奜如妅妒妓妞妱妷姀姞姡姪姯姸娪娸婘婝婤婦婼媋媯媹嫬嫸嫺嫽嬤嬥嬦嬧孜宋宫宰寊寓寿尃尓尔尰屁屏屘屨屼岈岋岣岭岶峰崍崘崝崦崬崰崽嵀嵉嵍嵣嵥嵰嵲嶉嶯差帢帺幩幽庵廨引役彾徾忀忛忝怍怙怡怯恁恄恋恔恚恞恥恪悋悢悧悻情惗惦愇愍愙慂慄慍慒慕慞慹慾憇憑憒憓憔憟憤懄懈懩懫懺懼戟户打扡折抝押拄拜括拰拳拿挂捆捩掄授掛掫揖揗揝揪揸損搏搔搽摍摑摜摥摶摹摽撂撊撌撑撞撬擳擺攁攉攐攗攠攧攩放敁敚敞敟敪敫敯斈斪斮旆旋旞昨暄暗暮暰曊曨會有朚机朻杅杏杴杽枃构林枢枰枳柂柘柟柼栀栂栐校栱栳样桄桌桎桔梀梇梌梜梢梳棄棋棟棤棬森棶椊椎椓椳椿楂楊楙楴楷楸榍榓榫榭槂槑槙槥槼樍樛横樿橌橑橘橪檆檊檏檗檴櫃櫎櫓櫥櫻欅欉權欝欶歆歋歛歞殃殟殽毁毓氧氨氰氺汄汆汏汥汩汮汾汿沀沟沢油沺泋泳洀洁洃洉洋洐洷洽洿浞浟浡浤浭浻涄涑涕涬淄淅淗淢淯淴淶渀渁減渜湢湫溍源溱溵溶滊滓滙滚滜滢滿漁漒漳漸漼潰澂澊澖澣澦澫澬澲澳濂濈濓濔濗濞濢濥濬瀀瀗瀞瀣灍灐灰灴灺炂炅烌烾焎焐焠焴焺煍煙煱熂熄熎熗熚熭熺熼爇爗爜爧牌牯牰牲犎犕犦犭狅狌狸猌猙猭猱猿獚獞獶玈玗玜玞玵玷玼珄珅珏珙珞珠珢珴珵琉琋琒琟琠琱琷瑃瑈瑌瑏瑐瑑瑓瑕瑖瑡璂璉璒璣璤璵璾璿瓅瓏瓔瓚瓤瓾甒甜甩畂畎畗畝畠畬畹畽疆疎疏痁痛痟痶痻瘺療癐癥癸白癿皜皡皺盈盖盪相盺眐眕真睆睟睯瞀瞉瞛瞧矃矉矢矰矷砃砥砫砵砷硄硅硞碁碇碕碫碸磚磛磞磤磥磬磽磿礂礐礔礙礞礩礭社祌祏祐祙祥祧祩祮禇禓禕禛禥禲禴秐秖程稌稞種稷稹稺穃穄穡穨穲穴突窈窸窻窼笁笉笏笓笚笟符笩筃筑筕筣筦筱筹箅篧簋簌簟簢簷籟籺籼粊粒粛糃糉糕糞糦糭糯糷紎純紙紛絃絓絣絹綄綎綣緓緝縃縎縜縮繧繭繮繯繷繹繻繼繿纀纄纆纇纊纔纚缶罍置羊羴羺翸耨耶聆聇聑聢聵聹聽肄胅脴腛腼膙膾臀臅臌臝舐舘舞艓芣芧苑苟苡苬苰苲苶苷茁茈茠茤茨茶茺茼茽茿荂荏荣荵荾莋莍莓莗莙莩莾菄菖菝菭菰菻菾萃萄萓萩萴萻葃葬蒍蒐蒠蓏蓐蓧蓯蓲蓿蔇蔨蔩蕌蕘蕙薀薗薜薞薠薪薰薳藅藘蘉蘏蘧蘬蘲蘵虣虤虩虬虮虻虼蚊蚔蚕蚣蚭蚱蚲蛆蛕蛙蛛蛩蛵蜆蜘蜛蜞蜭蜵蜿蝀蝒蝕蝝蝟蝫蝹蝻螆螖螘螤螵蟙蟝蟾蠆蠗蠯蠲蠾蠿血衣衮衯衴衼袃袎袙袝袞袹袺袼裀裗裱裸裹裻裼複褥褷襌襎襖襙襱襶襼覘親觜觝觧觷觼訌訜訿詒詣詮詽誏誫誻諌諏諑諛諞諧諶諺諻謓謚謤謶謹謻證譊譔譕譜譫讃變讖讞设豐豜豢豬貂貅貑貟賚賠賢賮賸賹贂贉贊贕赧赶趎趔趭趹趺跡跦跨跪跰踏踑踙踤踫蹀蹂蹐蹕蹖蹝蹻躇躖躙躝躤躱軫軬軲軸軼輁輆輑輦輭輮輵輷轂轇轉轐轓轧辛辠辳迌迸逛逜逼邥邵郊郚鄙鄟鄣鄬鄭酇配酘酠酥酷醉醑醜醟醨醩醳釂釋釓釙鈇鈡鈱鉀鉌鉒鉗銀銑銗銩銪銬鋇鋠鋯錆錉錶錸鍏鍚鍢鍣鍪鍭鍴鍵鎁鎊鎎鎑鎥鎯鎵鏔鏕鏘鏛鏜鏪鏰鏹鐀鐎鐜鐧鑕鑞鑧鑹鑻鑿闀闋闌陑隼雌雒雔雗雚雧雹霈霏霑霚霨霮霹靠鞇鞗鞣韀韒韠韭韶頓頰顋題顑顩顲顴颩颿飁飠飢飥餹饍饗饞馣馸駁駓駖駤駩駱駸駻騁騄騍騑騠騤騮騯騵騷騺驈驑驛驜驫髜髦髪髯髷鬀鬁鬉鬗鬚鬟鬣魅魠魾鮏鮝鯈鯏鯖鯙鯠鯧鯫鯬鯭鯱鯿鰈鰥鰱鱐鱧鱨鱹鳵鳷鳻鴄鴈鵅鵊鵟鵭鵾鶀鶆鶟鶢鶯鷵鷹鷿鸄鸒鸓鸕鸚麋麌黌黕黜點鼆鼰鼴鼶鼾齀齋齓齰龣龥龪龫龭鿇賈濫弄賂︵︹︺！）－３＜ＣＧＬＮＹｎｘｬｲｿﾋﾐﾒﾸﾹﾼￏ￢￣🄥🅧🆋𠁆𠓾𠖳𠙖𠡳𠬍𠮿𠰻𠲵𠳏𠳝𠴨𠵎𠵱𠷈𠹻𠺖𠻗𡃀𡃈𡄽𡅏𡆀𡊨𡊰𡍶𡐓𡘊𡚒𡝗𡞴𡞵𡟯𡟺𡟼𡠭𡠻𡡤𡢃𡢡𡩅𡩣𡾞𡾡𢓁𢕔𢖯𢛶𢡠𢢭𢱕𢵧𢶍𢹸𣇸𣊁𣊉𣊊𣋡𣌀𣓥𣔙𣗎𣘗𣚭𣛟𣲙𣸭𣸯𣺊𣻹𣾷𣿅𤅕𤅖𤋉𤑳𤒇𤙴𤤌𤤳𤥂𤧞𤧷𤨢𤨤𤨦𤩐𤪥𤪼𤾚𤿂𥋇𥔵𥟠𥟡𥡝𥡲𥣈𥦬𥫩𥯆𥯨𥲤𥶙𥺁𥺼𦁤𦑩𦔒𦖠𦘦𦣇𦤎𦤑𦥑𦧺𦲸𦶠𦶦𦶮𦹅𦺄𦽴𧅵𧊋𧊲𧙗𧜶𧢲𧨎𧪽𧬆𧬸𧹏𨁈𨂾𨃨𨅏𨌯𨍥𨍽𨔽𨗨𨗴𨠫𨥉𨥨𨦉𨦼𨧺𨨏𨪛𨫌𨫞𨬌𨬢𨬬𨭆𨭤𨭥𨭬𨮏𨮙𨯩𨰉𨰜𨹦𩅞𩆨𩐝𩓙𩓥𩟔𩤃𩥇𩧉𩬎𩵚𪊶𪊺𪋟𪎩", "OTUZ[¡ª¶ðŃœƒǓςаỏựⅫⅰ↗≡╲╶♮✚⺂⺎⺦⻖⻝⼙⼣⼸⼾⽸⾏⾓〕ゼノㄆㄙㅋㅜㆭㆲ㇌㇒㌽㎊㎍㎽㑾㒥㕓㛖㜰㫚㮀㯗㳯㶅䅧䉀䋼䕸䚮䢮䣭䤑䥓䥲䱷䲅丨亀仳伭佚佤倩停偫偲傇傖僓僣僯億儺儾元兼冇匎厎厚厧句咧哋嘧噠嚁囆囔圩堙填壖夼奸妎妺娌媠嫅嫳嬿孖客寲小屺峇峼崥崸嵧嵼嵽嶙嶩巏巔巟幘幺廥廳弍弔彞徃徙徻忱怎恍恮愐慛慝慣懇懊懘懪戒戧描搚擯擱攥斬斸旒時普暀暴曟曮杹枉柏柸桀梖梽棖棞楒楝楱榛槎槡槧標樥樦樲樳樽橆橉橨橫檝檨檸櫍櫏櫑櫣歡歶殠毉氍沍泅泏泙泬洏洙津洼涃涼淥渚渴渼渿湦溡溽滖滭漗漦漩漯潃潓潢潩潪潽澢澨濫瀌瀑瀔瀵瀷瀿灃灄灆灦烝無焣燅爂爟爦爩片牟牦牽狁狉獮獱玁玕玹玺珓珻珼琳瑟瑧瑵璀璃璜璶瓨瓩甄甋甏甐甦电畔留畣畲疑瘔癢皕皤皯盩眩瞱瞼砓硜禑禪禶秄秆秝秩稈稰穚窴窷竉笤笮箊箖箸篎簦籔籮籰籴糂糅糚糧糰糳糹綼緁緅纏纖缹罏羛羻耹聛聶胘腈舉舖艬艼芦芸芽苻茖茛茱茴茷荊莅莿菊菨萊萐葓葫蒈蒸蓞蓢蔈蔸蕈蕱蕶薄薝藎藑藜藰藼藽蘌蘡蘣蘩蘳蘾虃虋蚥蚯蛁蛅蛨蛯蜁蜠蜬蝔蝡蝧蝽螃螬螭螳蟨蟪蠅蠓蠙襄襩襻覩觀觬觱觻証誺諓謘謢譇譞譭譽讄讌讎讘豎豔豫貜貯賌賒賬賱贗趨跧踂踉踶蹜蹟蹺躍躎躕躧躶車軞軥軨輇輠輯輲輶轞辮近逌逢遄遊道遼郋鄾酐酢酩醅醋醪醶釅鈭鈼鈿鉄鉤銼鋊鋙鋭錍錐錟錼鍊鍑鍞鍻鍾鎌鎒鎖鎛鎞鎨鎬鎭鏄鏙鏳鏶鐇鐏鐠鐥鐶鐷鑣鑬鑷钁银镇雘雞霖霱霿靂靇靳鞢韖項頒顛顠顦顫顭飜飞飱餖餮饏饣馤馨馪馺駄駅騅騆騛騦騩騫騬騾驄驉驢髁髖髹鬄鬊鬌鬘鬫魓鮸鮿鯗鰒鰛鰜鰦鱒鱷鴷鵪鶅鷷鸗鸝麆麍麓默黥黦黸鼇鼊鼎鼐鼮鼻鼽齣齷龎駱來魯丹艹︳﹘（０Ｚｖｺﾂﾅﾘﾜﾢﾵￇ🅑🅔🅞𠂊𠍾𠍿𠏼𠐓𠘨𠫍𠮏𠸎𡃤𡌺𡎎𢟍𢶠𣑐𣱣𣳈𣺹𣻺𣻼𣽿𣾁𤂑𤅄𤏁𤐄𤑛𤒈𤒹𤓎𤦸𤦹𤦺𤧚𤧶𤩧𤪌𤪦𤲞𤴆𥈠𦆭𦉪𦍌𦮂𦶧𦷜𦹂𦻒𧁒𧂯𧗾𧘹𧢝𧧽𧱬𧶄𨘋𨫪𨭐𨮜𨯔𩆜𩇫𩐠𩐳𩣪𩯕𩴾𩻸𪆫𪐴𪑛", "'(C¦ÌÚÛúŒŬΙΠГỦứỮⅱ∣∨⓮⓯║▐★☎➏⺅⺉⺮⺯⻛⼁⼊⼭⽩〵ㄣㅑ㆑㇢㣑㻰㿺䎚䔿䟭䤭䥥䮗䱀䱻仜佉俹倈傞傫催僙僵儞儧兮几勻叅囋囖墓妊寱屭嶫巀巒巖徵忌憣懸戇搐撯斆曠楮榽槦槻槿檲檳櫔欈殯泎浲涖渃湒溉溴滯漍潕潖瀛焮熲燶爁爚狢獲玒玡玸琝瑳璸瓆瓐瓿癀癔癲癶皪睼睿碪祑祚祰禩穔穬笅籑粍糍糟糱績纓纗羅羵翹耷聐聚聾肆腥臘臢萜葲蓶蕃蕉薙薺藂藆藖藩藪藮藹蘻蛉螺蟹蠂蠣蠥蠦蠭蠷蠸裺褐褵襗襛襭覊覤詴諃譋譧讕讛豍貣貽賓賣賰賾贜趿軃軒輒輩轁遺邇鄹醊醏醙醝醞醱醹鈚鉺銖銡銤錩鍖鍠鎈鎗鎚鏓鏞鏿鐘鐻鑤鑱鑽镺长霯霵非鞋鞷頀頍頫顖颶饀饊饎饒饔馩駏驅驏鬅鬏鬒鯊鯢鰉鰟鰹鱳鳿鴃鵐鵻鶱鶾鷽鸍鸎麘黂黫黷齁齍齵齻龢龰珞艹︒ＳＸ､ｦﾀﾍￃￅ￤🅢🅥𡑕𡦃𣟂𤂅𤅀𤎽𤳙𥟇𧅤𨂐𨯙𨰫𨰰𨰹𨰻𪄣𪊴", "D_ÉÙǘΖỨ℉⓬┄═☗⼀⽙く㆒㇖㎂㙺㚁㼄㿹䃘䤾一仉價儗儤凤嗾嚷囑墅墥备嵋嶓巧徠憧扌斄斷格桖棅楄樌櫨澒濕瀋灅瓃甈甡癟発砞砳硺禷簡籌粬紝縣纘罇臼舊萑葠薾蘋蘙蘭虌蝐螒蠤蠵襮觢觰贋躦轊轤迣醷錄錪鎽鏊鏱鏽鐿鑏鑛鑭陎顝顮顳騢驀驆驓驚鬑鬠魂鱯鶽鷺鸔麛麞龮︱﹇＿ￜ￨🄌🅩𠆫𤅡𤌴𤥁𤫟𧖣𧘇𧟌𧹍𨬡𩅰𪂹", "-RÊìⅠ⓰⓳╵♥✿❻❾⼂ㄚ㆐㎕儥儽囊囓壋孍慬揆攤檉礥笳籂纛耩聱藟藠虆街譿贔鉑鐨鐮頹飄養饡鬤鼒龕／Ｕ🅘🅠🅣🅤𠏉𣂼𤅷𤪻𦤦𨰦", ".l|Ưˉ›⓭⓱⓿◆♠➓⬇ㅓ㇏䉪䰎冪灩爨穜籱螥讀豶轠鄼鏎鑨顱餈驕鬙鮤鱝＼🅓🅕🅜🅡𡿨𪃳", "⓲╷●☀❷❸❹➋➍➐➒ㆹ㇑㼇䴐䶑巑斖癳穳續衋鬞麠麡麤黯＇🅒🅖🅗🅙🅚🅟🅦𤅺𤫩", "⓴▌♣❶❺❼❽❿➎➑〡䯀曩矗鐼鑪饜鬢鷔🅐🅝𢦀"];
+  const U = 1.75, GRID = 128 * U, EM = 104 * U, PAD = 12 * U;       // 畫布是 128 格，字佔 104 格；U 是小圖每一格的像素
+  const ink = Object.assign(document.createElement("canvas"), { width: GRID, height: GRID }).getContext("2d", { willReadFrequently: true });
+
+  // 削成中心線（Zhang–Suen）
+  function thin(on) {
+    let live = [], rounds = 0;
+    for (let i = 0; i < on.length; i++) if (on[i]) live.push(i);
+    const around = [-GRID, 1 - GRID, 1, GRID + 1, GRID, GRID - 1, -1, -GRID - 1];
+    for (let changed = true; changed;) {
+      if (rounds++ > 8 * U) return null;                                                           // 削很多次還沒變細：實心的符號，不是筆畫
+      changed = false;
+      for (const pass of [0, 1]) {
+        const drop = live.filter((i) => {
+          const n = around.map((d) => on[i + d]);
+          let sum = 0, turns = 0;
+          for (let k = 0; k < 8; k++) { sum += n[k]; if (!n[k] && n[(k + 1) % 8]) turns++; }
+          return sum > 1 && sum < 7 && turns === 1 && (pass ? !(n[0] && n[2] && n[6]) && !(n[0] && n[4] && n[6]) : !(n[0] && n[2] && n[4]) && !(n[2] && n[4] && n[6]));
+        });
+        if (!drop.length) continue;
+        changed = true;
+        for (const i of drop) on[i] = 0;
+        live = live.filter((i) => on[i]);
+      }
+    }
+    return live;
+  }
+
+  // 中心線 → 一段一段的線 → 接成筆畫，每一筆是 [[x, y], …]
+  function toStrokes(on) {
+    const live = thin(on);
+    if (!live) return null;
+    const side = [1, -1, GRID, -GRID], diag = [[1, GRID], [-1, GRID], [1, -GRID], [-1, -GRID]];
+    // 相鄰的點：有直的就不走斜的，避免交叉處出現假的小三角形
+    const next = (i) => [...side.filter((d) => on[i + d]).map((d) => i + d),
+      ...diag.filter(([a, b]) => on[i + a + b] && !on[i + a] && !on[i + b]).map(([a, b]) => i + a + b)];
+    const links = new Map(live.map((i) => [i, next(i)]));
+    // 靠在一起的分岔點算同一個交叉處
+    const spot = new Map();
+    let spots = 0;
+    for (const i of live) {
+      if (links.get(i).length < 3 || spot.has(i)) continue;
+      const near = live.filter((j) => links.get(j).length > 2 && !spot.has(j) && Math.hypot(j % GRID - i % GRID, (j - j % GRID - i + i % GRID) / GRID) < 4.5 * U);
+      for (const j of near) spot.set(j, spots);
+      spots++;
+    }
+    const xy = (i) => [i % GRID, Math.floor(i / GRID)], seen = new Set(), parts = [];
+    const walk = (from, to) => {
+      const line = [from];
+      for (let a = from, b = to; ;) {
+        line.push(b); seen.add(a * 65536 + b).add(b * 65536 + a);
+        if (spot.has(b) || links.get(b).length !== 2) break;
+        const c = links.get(b).find((n) => n !== a);
+        if (c === undefined || seen.has(b * 65536 + c)) break;
+        [a, b] = [b, c];
+      }
+      return line;
+    };
+    const starts = [...live.filter((i) => spot.has(i) || links.get(i).length === 1), ...live];
+    for (const i of starts) for (const n of links.get(i)) if (!seen.has(i * 65536 + n)) {
+      const line = walk(i, n), a = spot.get(line[0]), b = spot.get(line.at(-1));
+      if (a !== undefined && a === b && line.length < 9 * U) continue;                             // 交叉處裡面的碎線
+      if (line.length < 3.5 * U && (a === undefined) !== (b === undefined)) continue;                // 削線留下的毛邊
+      parts.push({ line: line.map(xy), ends: [a, b] });
+    }
+    for (const i of live) if (!links.get(i).length) parts.push({ line: [xy(i), xy(i)], ends: [] });   // 單獨的點
+    // 交叉處：方向最順的兩段接成同一筆
+    const away = (p, e) => { const l = e ? [...p.line].reverse() : p.line, k = Math.min(l.length - 1, Math.round(11 * U)), s = Math.min(Math.round(3 * U), k - 1); return Math.atan2(l[k][1] - l[Math.max(s, 0)][1], l[k][0] - l[Math.max(s, 0)][0]); };
+    const joins = [];
+    for (let s = 0; s < spots; s++) {
+      const arms = parts.flatMap((p) => [0, 1].filter((e) => p.ends[e] === s).map((e) => ({ p, e, dir: away(p, e) })));
+      const pairs = arms.flatMap((a, i) => arms.slice(i + 1).map((b) => ({ a, b, bend: Math.abs(Math.PI - Math.abs((a.dir - b.dir + 3 * Math.PI) % (2 * Math.PI) - Math.PI)) })))
+        .filter((q) => q.a.p !== q.b.p && q.bend < 0.7).sort((q, r) => q.bend - r.bend);
+      const used = new Set();
+      for (const q of pairs) if (!used.has(q.a) && !used.has(q.b)) { used.add(q.a).add(q.b); joins.push({ ...q, s }); }
+    }
+    const group = new Map(parts.map((p) => [p, { line: p.line, tips: [[p, 0], [p, 1]] }]));
+    for (const { a, b } of joins) {
+      const g = group.get(a.p), h = group.get(b.p);
+      if (g === h) continue;
+      const at = (q, t) => q.tips.findIndex(([p, e]) => p === t.p && e === t.e);
+      const i = at(g, a), j = at(h, b);
+      if (i < 0 || j < 0) continue;
+      const left = i ? g.line : [...g.line].reverse(), right = j ? [...h.line].reverse() : h.line;
+      const trim = (l) => (l.length > 8 * U ? l.slice(0, -Math.round(3 * U)) : l);                                 // 交叉點附近的中心線會歪，去掉再直接連
+      const both = { line: [...trim(left), ...trim([...right].reverse()).reverse()], tips: [g.tips[1 - i], h.tips[1 - j]] };
+      for (const [p, q] of group) if (q === g || q === h) group.set(p, both);
+    }
+    // 每一筆：line 是線，ends 是兩頭各接在哪一筆上（沒有接就是 undefined）
+    const all = [...new Set(group.values())], size = (g) => g.line.length, host = [];
+    for (const { a, s } of joins) if (!host[s] || size(group.get(a.p)) > size(host[s])) host[s] = group.get(a.p);
+    for (const g of all) for (const [p, e] of g.tips) { const s = p.ends[e]; if (s !== undefined && !joins.some((q) => q.s === s) && (!host[s] || size(g) > size(host[s]))) host[s] = g; }
+    return all.map((g) => ({
+      line: simplify(g.line, U).map(([x, y]) => [x / U, y / U]),
+      ends: g.tips.map(([p, e]) => { const h = host[p.ends[e]]; return h && h !== g ? all.indexOf(h) : undefined; }),
+    }));
+  }
+
+  // 去掉多餘的點（Douglas–Peucker），線才會順
+  function simplify(l, tol) {
+    if (l.length < 3) return l;
+    const [ax, ay] = l[0], [bx, by] = l.at(-1), len = Math.hypot(bx - ax, by - ay);
+    let far = 0, at = 0;
+    for (let i = 1; i < l.length - 1; i++) {
+      const [x, y] = l[i], d = len < 1 ? Math.hypot(x - ax, y - ay) : Math.abs((bx - ax) * (ay - y) - (ax - x) * (by - ay)) / len;
+      if (d > far) [far, at] = [d, i];
+    }
+    return far <= tol ? [l[0], l.at(-1)] : [...simplify(l.slice(0, at + 1), tol).slice(0, -1), ...simplify(l.slice(at), tol)];
+  }
+
+  // 每一筆各自動一點，回傳 SVG 的路徑。橫的筆畫習慣往右上，直的左右都有；轉折的筆畫，橫段和直段各轉各的
+  function rewrite(strokes, seed, again) {
+    let s = (seed + again * 7919) * 48271 % 2147483647;
+    const rnd = () => ((s = s * 48271 % 2147483647) / 2147483647);
+    const wave = (sd) => (rnd() + rnd() + rnd() - 1.5) * 2 * sd * (1 + again * 0.1);                                // 大多很小、偶爾大一點
+    for (let i = 0; i < 4; i++) rnd();
+    const deg = Math.PI / 180, room = Math.max(0.55, Math.min(1, 1.2 - strokes.length * 0.025)); // 筆畫多的字空間小，動得少一點
+    const moves = strokes.map(({ line: l }) => {
+      const xs = l.map((p) => p[0]), ys = l.map((p) => p[1]);
+      const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+      const dx = l.at(-1)[0] - l[0][0], dy = l.at(-1)[1] - l[0][1], free = room * (Math.hypot(dx, dy) < 22 ? 1.7 : 1);
+      let up = (3.8 + wave(2.6)) * deg * free, lean = wave(3) * deg * free;
+      if (l.length === 2 && Math.abs(dy) > Math.abs(dx) * 0.3 && Math.abs(dx) > Math.abs(dy) * 0.3) up = lean = wave(3.6) * deg * free;   // 斜的：整筆轉
+      const grow = 1 + wave(0.04), ox = cx + wave(0.9) * room, oy = cy + wave(0.9) * room;
+      return ([x, y]) => [ox + (x - cx + (y - cy) * lean) * grow, oy + (y - cy - (x - cx) * up) * grow];
+    });
+    return strokes.map(({ line: l, ends }, n) => {
+      const pts = l.map(moves[n]), last = pts.length - 1;
+      // 接在別筆上的那一頭跟著別筆走，只差一點點（真的寫字也不會剛好接準）
+      const pull = ends.map((h, e) => { if (h === undefined) return [0, 0]; const i = e ? last : 0, to = moves[h](l[i]); return [to[0] - pts[i][0] + wave(0.6), to[1] - pts[i][1] + wave(0.6)]; });
+      const far = l.map((p, i) => (i ? Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0));
+      for (let i = 1; i <= last; i++) far[i] += far[i - 1];
+      const len = far[last] || 1;
+      return draw(pts.map(([x, y], i) => {
+        const k = far[i] / len, loose = i && i < last ? 0.7 * room : 0;
+        return [x + pull[0][0] * (1 - k) + pull[1][0] * k + wave(loose), y + pull[0][1] * (1 - k) + pull[1][1] * k + wave(loose)];
+      }), len > 16 ? wave(0.018) * len : 0);
+    }).join("");
+  }
+
+  // 直的筆畫帶一點點弧度；轉角磨圓一點
+  function draw(p, bow) {
+    const f = (v) => v.toFixed(1), at = ([x, y]) => `${f(x)} ${f(y)}`;
+    if (p.length === 2) {
+      const [[ax, ay], [bx, by]] = p, len = Math.hypot(bx - ax, by - ay) || 1;
+      return `M${at(p[0])}Q${at([(ax + bx) / 2 + (by - ay) / len * bow * 2, (ay + by) / 2 - (bx - ax) / len * bow * 2])} ${at(p[1])}`;
+    }
+    let d = `M${at(p[0])}`;
+    for (let i = 1; i < p.length - 1; i++) {
+      const [q, c, r] = [p[i - 1], p[i], p[i + 1]], cut = (t) => { const n = Math.hypot(t[0] - c[0], t[1] - c[1]) || 1, k = Math.min(5, n / 2) / n; return [c[0] + (t[0] - c[0]) * k, c[1] + (t[1] - c[1]) * k]; };
+      d += `L${at(cut(q))}Q${at(c)} ${at(cut(r))}`;
+    }
+    return `${d}L${at(p.at(-1))}`;
+  }
+
+  // again：第幾次重寫（第一次寫得太像標準字的，換一種寫法，見 AGAIN）
+  const redo = new Map(AGAIN.flatMap((s, n) => [...s].map((c) => [c, n + 1])));
+  function pathOf(char, family, again = redo.get(char) ?? 0) {
+    ink.clearRect(0, 0, GRID, GRID);
+    ink.font = `${EM}px ${family}`;
+    ink.fillText(char, PAD, PAD + EM * 0.88);
+    const px = ink.getImageData(0, 0, GRID, GRID).data;
+    for (const dark of [127, 60, 190]) {                                                       // 少數字削不乾淨，換個深淺再試
+      const on = new Uint8Array(GRID * GRID);
+      for (let y = 1; y < GRID - 1; y++) for (let x = 1; x < GRID - 1; x++) on[y * GRID + x] = px[(y * GRID + x) * 4 + 3] > dark ? 1 : 0;
+      const strokes = toStrokes(on);
+      if (strokes) return rewrite(strokes, char.codePointAt(0), again);
+    }
+    return null;
+  }
+
+  // 捲到附近的段落才重寫，每次只做一小段時間，捲動才不會卡
+  function writeByHand(b, box) {
+    const waiting = new Set();
+    let busy = false;
+    const work = () => {
+      const until = performance.now() + 10;
+      for (const p of [...waiting].reverse()) {                     // 最近才看到的段落先寫
+        const cells = p.cells ??= [...p.children].filter((s) => !s.classList.contains("miss"));
+        while (cells.length) {
+          if (performance.now() > until) return void setTimeout(work);
+          const cell = cells.shift(), d = pathOf(cell.dataset.c, `hw9-${b.key}`);
+          if (!d) cell.firstElementChild.style.rotate = "-4deg";     // 實心的符號沒有筆畫可拆，照原本的字放歪一點
+          else cell.firstElementChild.innerHTML = `<svg viewBox="0 0 128 128" role="img" aria-label="${esc(cell.dataset.c)}"><path d="${d}"/></svg>`;
+        }
+        waiting.delete(p);
+        seen.unobserve(p);
+      }
+      busy = false;
+    };
+    const seen = new IntersectionObserver((list) => {
+      for (const e of list) e.isIntersecting ? waiting.add(e.target) : waiting.delete(e.target);
+      if (waiting.size && !busy) { busy = true; setTimeout(work); }
+    }, { root: box, rootMargin: "500px 0px" });
+    box.querySelectorAll("p").forEach((p) => seen.observe(p));
   }
 
   // 拿字型（字的 Set，woff2 或讀不到時是 null）和一份字表比對

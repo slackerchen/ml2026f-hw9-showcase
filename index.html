@@ -120,6 +120,31 @@
     background: color-mix(in srgb, var(--c) 4%, #fff); border-right: 1px solid var(--rule);
     font-family: "hw9-ref", "Microsoft JhengHei Light", "Microsoft JhengHei", "PingFang TC", sans-serif;
   }
+  /* 右格：手寫感（只影響顯示，字型檔不變）。橫畫微微上揚，濾鏡 pen-* 讓筆畫抖動；
+     角度、大小、位置、下筆輕重用互質的週期輪流變化，相鄰的字才不會歪得一模一樣 */
+  .glyph-box i {
+    font-style: normal; font-size: 1.12em; line-height: calc(var(--cell) - 1px);
+    -webkit-text-stroke: .005em currentColor;
+    transform: skewY(-3.5deg); filter: url(#pen-0);
+  }
+  .glyph-box span:nth-child(4n+1) i { filter: url(#pen-1); }
+  .glyph-box span:nth-child(4n+2) i { filter: url(#pen-2); }
+  .glyph-box span:nth-child(4n+3) i { filter: url(#pen-3); }
+  .glyph-box span:nth-child(7n+1) i { rotate: -2.5deg; }
+  .glyph-box span:nth-child(7n+2) i { rotate: 1.5deg; }
+  .glyph-box span:nth-child(7n+4) i { rotate: 3deg; }
+  .glyph-box span:nth-child(7n+5) i { rotate: -1.2deg; }
+  .glyph-box span:nth-child(7n+6) i { rotate: 2.2deg; }
+  .glyph-box span:nth-child(5n+1) i { translate: -3% 2%; }
+  .glyph-box span:nth-child(5n+2) i { translate: 2% -3%; }
+  .glyph-box span:nth-child(5n+3) i { translate: 3% 3%; }
+  .glyph-box span:nth-child(5n+4) i { translate: -2% -2%; }
+  .glyph-box span:nth-child(3n+1) i { -webkit-text-stroke-width: .013em; }
+  .glyph-box span:nth-child(3n+2) i { -webkit-text-stroke-width: .009em; }
+  .glyph-box span:nth-child(11n+2) i { scale: .93 .97; }
+  .glyph-box span:nth-child(11n+5) i { scale: 1.05 .98; }
+  .glyph-box span:nth-child(11n+7) i { scale: .96 1.04; }
+  .glyph-box span:nth-child(11n+10) i { scale: .92; }
   .glyph-box .miss { background-color: #f6dcd8; color: var(--bad); }
   .ref { color: var(--ref); }
   .hand { color: var(--hand); }
@@ -135,6 +160,17 @@
   </div>
   <div class="summary" id="summary"></div>
 </div>
+
+<!-- 手寫筆觸濾鏡：用低頻雜訊把筆畫推歪一點點，像手寫時的抖動。
+     四種 seed 輪流用；sRGB 讓藍色、黑色維持原本的顏色 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="pens"></defs></svg>
+<script>
+  document.getElementById("pens").innerHTML = [3, 11, 27, 42].map((seed, i) => `
+    <filter id="pen-${i}" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="1" seed="${seed}" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>`).join("");
+</script>
 
 <script>
 {
@@ -295,7 +331,7 @@
     chars.forEach((c, i) => {
       if (i % CHUNK === 0) html += "<p>";                           // 下一個 <p> 會自動結束上一段
       const kind = missing.has(c) ? `miss" title="字型裡沒有這個字` : b.hand?.has(c) ? "hand" : "gen";
-      html += `<span class="${kind}" data-c="${esc(c)}">${esc(c)}</span>`;
+      html += `<span class="${kind}" data-c="${esc(c)}"><i>${esc(c)}</i></span>`;
     });
     box.innerHTML = html;
   }
